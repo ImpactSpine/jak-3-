@@ -1,0 +1,37 @@
+# Forgotten Frontier – geometry and collision rules
+
+This note records constraints confirmed in the current OpenGOAL Jak 3 level builder and glTF mesh extractor. It is a working guide for original Blender/glTF assets, not a substitute for running the builder.
+
+## Confirmed from the OpenGOAL source
+
+- The Jak 3 builder loads the level mesh as a binary glTF file (`.glb`) from the `gltf_file` path.
+- The mesh extractor creates TFRAG, collision and TIE output from the glTF scene.
+- Collision extraction walks every mesh primitive. A primitive is skipped only when its node or material extras explicitly set collision and ignore it. Therefore decorative geometry should not accidentally be left in the default collision path.
+- Collision primitives must use triangle-list mode (`TRIANGLES`). The extractor reads their index buffers and positions, and uses vertex normals to detect suspicious face winding.
+- When `automatic_wall_detection` is enabled, faces whose upward normal component falls below the cosine of `automatic_wall_angle` are tagged as walls.
+- `double_sided_collide` duplicates collision faces with reversed winding; keep it disabled unless the level genuinely needs two-sided collision.
+- The builder emits a warning if it finds no collision faces.
+- Non-empty `textures` or `art_groups` make the builder locate and inspect the user's Jak 3 ISO. Keep those arrays empty for the first geometry-only test; add dependencies deliberately later.
+- Empty `region_trees` are accepted. Add camera, target, water or other region trees only when the level actually defines regions.
+
+## Practical authoring rules
+
+1. Keep walkable ground and collision walls in explicit, clean triangle meshes.
+2. Keep decorative props separate. Mark their collision as ignored using the OpenGOAL custom glTF extras convention before adding them to the scene.
+3. Apply transforms and triangulate meshes before export; use consistent face winding and valid normals.
+4. Keep the first pass vertex-colored and texture-free so the geometry pipeline can be tested without retail texture dependencies.
+5. Build in small chunks and run the actual OpenGOAL builder after each major geometry change.
+6. In-game, test floor seams, wall boundaries, slopes, ledges and collision from both approach directions.
+
+## Current blockout
+
+The committed GLB currently contains one indexed triangle primitive: 25 vertices and 96 indices (32 triangles), spanning X/Z from -20 to +20 at Y=0. It is a flat ground-grid test only. The repository validator confirms the GLB container and referenced buffer ranges; it does not execute OpenGOAL's mesh extractor or prove collision behavior in-game.
+
+## Source files inspected
+
+- `goalc/build_level/jak3/build_level.cpp`
+- `goalc/build_level/common/gltf_mesh_extract.h`
+- `goalc/build_level/common/gltf_mesh_extract.cpp`
+- `goalc/build_level/jak3/Region.cpp`
+
+The upstream source is available in the OpenGOAL project repository: https://github.com/open-goal/jak-project
