@@ -1,30 +1,32 @@
 # Forgotten Frontier – Development status
 
-## Confirmed reference facts
-- The user's Jak 3 `level-info.gc` already contains a `test-zone` entry (level index `0x128`).
-- The local source file `test-zone-obs.gc` defines test-zone object/animation code.
-- The official OpenGOAL Jak 3 custom-level example uses a JSONC level description, a GLB background mesh, a DGO descriptor and GOAL object code.
-- The upstream example also references custom actors, textures and art groups; these must not be copied blindly into a new level.
+## Verified in this branch
+- The repository is public and development continues on `feature/forgotten-frontier`; `main` is not used for experimental integration.
+- The level folder contains a JSONC description, a DGO descriptor, a GOAL source placeholder and a GLB blockout mesh.
+- The GLB was replaced with a structurally valid glTF 2.0 binary container: its declared file length matches its actual length, its JSON and BIN chunks are present, and it contains a 5×5 vertex-color ground grid with normals and triangle indices.
+- The mesh is only a technical blockout floor. It is not the Forgotten Frontier environment art and has not yet been loaded through the OpenGOAL level builder.
+- The official OpenGOAL Jak 3 test-zone JSONC and DGO descriptor have been inspected as references. Their test actors, textures and art-group dependencies are not copied into this level.
 
-## Proposed independent identifiers
-These are proposals, not compiler-verified:
-- GOAL level symbol: `frontier`
-- Display/long name: `frontier`
-- Nickname: `frt`
-- DGO filename: `FRT.DGO`
+## Identifiers currently proposed (not collision-checked)
+- GOAL level symbol / long name: `frontier`
+- ISO name: `FRONTIER`
+- Nickname: `ffr`
+- DGO filename: `FRONTIER.DGO`
+- Actor base ID: `200`
+- Region base ID: `100`
+- Level-load index: `0x129`
 
-Inspect current game sources and builder constraints before adopting them.
+These values are scaffolding only. They must be checked against the exact Jak 3 source checkout and the level builder before integration.
 
-## Validation checklist
-- [ ] Inspect full upstream Jak 3 test-zone JSONC schema.
-- [ ] Create minimal independent JSONC without test-zone-only actors, textures or art groups.
-- [ ] Create matching GLB and verify glTF 2.0 export settings.
-- [ ] Create DGO descriptor and verify every referenced object/art-group exists.
-- [ ] Add unique level-load information without modifying test-zone.
-- [ ] Add build directives in the correct Jak 3 game.gp section.
-- [ ] Run OpenGOAL level builder and compiler.
-- [ ] Load in-game and verify spawn, camera, collision and transitions.
-- [ ] Only after success, create a launcher-compatible package and publish a release.
+## Remaining validation checklist
+- [ ] Verify the JSONC against the current Jak 3 level-builder implementation, including empty actor/region collections.
+- [ ] Confirm actor and region ID ranges are unused.
+- [ ] Confirm level-load index `0x129` is unused and adapt the entry to the exact local `level-info.gc` structure.
+- [ ] Verify the `game.gp` macros and placement against the user's OpenGOAL source checkout.
+- [ ] Run the OpenGOAL custom-level builder and GOAL compiler.
+- [ ] Load the level in Jak 3 and verify spawn, camera, collision, visibility and transitions.
+- [ ] Replace the flat blockout with the actual Forgotten Frontier environment, landmarks, routes and gameplay spaces.
+- [ ] Only after a successful in-game test, prepare the ModLauncher release and Mod Source metadata.
 
-## Current limitations
-This branch currently documents the project and planned integration. It does not claim the level is compiled, launchable, or installable. Do not copy integration snippets into a live game source checkout until all generated paths and symbol identifiers have been verified.
+## Important limitation
+This project is not yet compiled, playable, or installable. A valid GLB container is only one prerequisite; it does not prove that the level builder accepts the JSONC or that the game can load the DGO. Do not copy the proposed integration snippets into a live source checkout until the identifiers and build directives have been checked.
