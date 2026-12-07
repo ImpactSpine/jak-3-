@@ -1,0 +1,4 @@
+;; Proposed integration snippet. Verify placement in the current Jak 3 game.gp.
+(build-custom-level "frontier")
+(goal-src "levels/frontier/frontier-obs.gc" "process-focusable")
+(custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")

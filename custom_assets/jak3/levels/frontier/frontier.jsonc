@@ -1,0 +1,25 @@
+{
+  "long_name": "frontier",
+  "iso_name": "FRONTIER",
+  "nickname": "ffr",
+  "gltf_file": "custom_assets/jak3/levels/frontier/frontier.glb",
+  "automatic_wall_detection": true,
+  "automatic_wall_angle": 45.0,
+  "double_sided_collide": false,
+  "base_id": 200,
+  "base_region_id": 100,
+  "custom_models": [],
+  "textures": [],
+  "region_trees": {
+    "camera": {"bsphere": [0, 0, 0, 100], "regions": []},
+    "target": {"bsphere": [0, 0, 0, 100], "regions": []},
+    "data": {},
+    "water": {"bsphere": [0, 0, 0, 100], "regions": []},
+    "city_vis": {},
+    "sample": {},
+    "light": {},
+    "entity": {}
+  },
+  "actor_groups": [],
+  "actors": []
+}
