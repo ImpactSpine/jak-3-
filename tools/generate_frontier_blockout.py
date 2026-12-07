@@ -10,8 +10,8 @@ from pathlib import Path
 
 
 def build_glb() -> bytes:
-    grid = 5
-    coords = [-80.0 + i * 40.0 for i in range(grid)]
+    grid = 9
+    coords = [-80.0 + i * 20.0 for i in range(grid)]
     vertices = []
     for z in coords:
         for x in coords:
@@ -114,7 +114,7 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     data = build_glb()
     args.output.write_bytes(data)
-    print(f"Wrote {args.output} ({len(data)} bytes; 25 vertices; 32 triangles)")
+    print(f"Wrote {args.output} ({len(data)} bytes; 81 vertices; 128 triangles)")
 
 
 if __name__ == "__main__":
