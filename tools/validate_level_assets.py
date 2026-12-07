@@ -109,13 +109,20 @@ def main() -> None:
             indices = gltf["accessors"][indices_index]
             if indices.get("count", 0) % 3:
                 fail("triangle index count must be divisible by 3")
+            vertex_count = gltf["accessors"][attributes["POSITION"]].get("count", 0)
+            for semantic in ("NORMAL", "COLOR_0"):
+                if gltf["accessors"][attributes[semantic]].get("count") != vertex_count:
+                    fail(f"{semantic} accessor count must match POSITION")
+            if indices.get("max", [0])[0] >= vertex_count:
+                fail("index accessor references a vertex outside POSITION")
             triangle_count += indices["count"] // 3
 
     if primitive_count == 0 or triangle_count == 0:
         fail("GLB must contain at least one indexed triangle primitive")
 
     print("Forgotten Frontier asset structure: PASS")
-    print(f"  GLB: {len(data)} bytes; {primitive_count} primitive(s); {triangle_count} triangle(s)")
+    vertex_count = gltf["accessors"][0]["count"]
+    print(f"  GLB: {len(data)} bytes; {vertex_count} vertices; {primitive_count} primitive(s); {triangle_count} triangle(s)")
     print("  Collision note: OpenGOAL extracts collision triangles from mesh primitives by default.")
     print("  OpenGOAL compilation and in-game loading are not tested here.")
 
