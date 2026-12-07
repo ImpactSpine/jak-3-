@@ -1,7 +1,6 @@
-;; DGO definition for Forgotten Frontier (Jak 3 / OpenGOAL)
-;; Keep the generated level file as the final entry.
+;; DGO definition for Forgotten Frontier.
+;; The level builder generates frontier.go from frontier.jsonc.
 ("FRONTIER.DGO"
  (
-  "frontier-obs.o"
   "frontier.go"
  ))
