@@ -14,15 +14,17 @@
 - DGO filename: `FRONTIER.DGO`
 - Actor base ID: `200`
 - Region base ID: `100`
-- Level-load index: `0x129`
+- Level-load index: `0x129` (not present in the inspected upstream `goal_src/jak3/engine/level/level-info.gc`; the existing custom `test-zone` entry is `0x128`).
 
 These values are scaffolding only. They must be checked against the exact Jak 3 source checkout and the level builder before integration.
 
 ## Remaining validation checklist
 - [ ] Verify the JSONC against the current Jak 3 level-builder implementation, including empty actor/region collections.
 - [ ] Confirm actor and region ID ranges are unused.
-- [ ] Confirm level-load index `0x129` is unused and adapt the entry to the exact local `level-info.gc` structure.
-- [ ] Verify the `game.gp` macros and placement against the user's OpenGOAL source checkout.
+- [x] Confirm `0x129` is unused in the inspected upstream Jak 3 `level-info.gc` (the user's supplied source was previously reported to contain `test-zone` at `0x128`). Recheck if the local source revision differs.
+- [ ] Adapt the proposed entry to the exact local `level-info.gc` structure and compile it.
+- [x] Verify the custom-level integration pattern against upstream `goal_src/jak3/game.gp`: `(build-custom-level ...)`, `(goal-src ... "process-focusable")`, then `(custom-level-cgo ...)` in the Example Custom Level section.
+- [ ] Apply the directives in the user's source checkout and run the compiler.
 - [ ] Run the OpenGOAL custom-level builder and GOAL compiler.
 - [ ] Load the level in Jak 3 and verify spawn, camera, collision, visibility and transitions.
 - [ ] Replace the flat blockout with the actual Forgotten Frontier environment, landmarks, routes and gameplay spaces.
