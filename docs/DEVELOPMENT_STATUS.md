@@ -3,6 +3,7 @@
 ## Verified in this branch
 - The repository is public and development continues on `feature/forgotten-frontier`; `main` is not used for experimental integration.
 - The level folder contains a JSONC description, a DGO descriptor, a GOAL source placeholder and a GLB blockout mesh.
+- A dependency-free validator now checks the JSON descriptor and GLB container in `tools/validate_level_assets.py`; GitHub Actions runs it on pushes and pull requests.
 - The GLB was replaced with a structurally valid glTF 2.0 binary container: its declared file length matches its actual length, its JSON and BIN chunks are present, and it contains a 5×5 vertex-color ground grid with normals and triangle indices.
 - The mesh is only a technical blockout floor. It is not the Forgotten Frontier environment art and has not yet been loaded through the OpenGOAL level builder.
 - The official OpenGOAL Jak 3 test-zone JSONC and DGO descriptor have been inspected as references. Their test actors, textures and art-group dependencies are not copied into this level.
@@ -19,7 +20,8 @@
 These values are scaffolding only. They must be checked against the exact Jak 3 source checkout and the level builder before integration.
 
 ## Remaining validation checklist
-- [ ] Verify the JSONC against the current Jak 3 level-builder implementation, including empty actor/region collections.
+- [x] Inspect the upstream Jak 3 builder: empty actor arrays and actor-group arrays are handled; region trees are processed only when non-empty, and empty `regions` arrays are accepted by the region parser.
+- [ ] Run the actual OpenGOAL level builder against this descriptor and mesh.
 - [ ] Confirm actor and region ID ranges are unused.
 - [x] Confirm `0x129` is unused in the inspected upstream Jak 3 `level-info.gc` (the user's supplied source was previously reported to contain `test-zone` at `0x128`). Recheck if the local source revision differs.
 - [ ] Adapt the proposed entry to the exact local `level-info.gc` structure and compile it.
