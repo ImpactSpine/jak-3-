@@ -5,7 +5,9 @@
 - The level folder contains a JSON descriptor, a DGO descriptor containing the generated level object, and a GLB blockout mesh.
 - A dependency-free validator checks the descriptor and GLB container in `tools/validate_level_assets.py`; GitHub Actions runs it on pushes and pull requests.
 - The GLB is a structurally valid glTF 2.0 binary container: its declared file length matches its actual length, its JSON and BIN chunks are present, and it contains a 5×5 vertex-color ground grid with normals and triangle indices.
-- The mesh is only a technical blockout floor. It is not the Forgotten Frontier environment art and has not yet been loaded through the OpenGOAL level builder.
+- The mesh is only a technical blockout floor: one indexed primitive with 25 vertices and 32 triangles over a 40×40-unit X/Z area. It is not the Forgotten Frontier environment art and has not yet been loaded through the OpenGOAL level builder.
+- The descriptor now uses an empty `region_trees` object because the prototype defines no regions. The inspected Jak 3 builder skips region-tree generation when this object is empty.
+- `docs/LEVEL_GEOMETRY_RULES.md` records confirmed glTF/collision behavior from the current upstream extractor, including the default collision treatment of mesh primitives and the need to explicitly ignore decorative geometry.
 - The official OpenGOAL Jak 3 test-zone JSONC and DGO descriptor have been inspected as references. Their test actors, textures and art-group dependencies are not copied into this level.
 - The user's supplied Jak 3 source archive was inspected for the existing custom-level integration pattern and level-load index. In that inspected source revision, `test-zone` uses `0x128` and `0x129` is unused.
 
@@ -21,7 +23,7 @@
 The level-load index was checked against the user's supplied source archive, but should be rechecked if their local checkout differs. Actor and region base IDs remain provisional and must be checked before adding actors or regions.
 
 ## Remaining validation checklist
-- [x] Inspect the upstream Jak 3 builder: empty actor arrays and actor-group arrays are handled; region trees are processed only when non-empty, and empty `regions` arrays are accepted by the region parser.
+- [x] Inspect the upstream Jak 3 builder and glTF extractor: empty actor arrays and actor-group arrays are handled; empty region-tree objects skip region generation; mesh primitives are extracted into collision by default unless explicitly ignored.
 - [ ] Run the actual OpenGOAL level builder against this descriptor and mesh.
 - [x] Confirm no actor or region entries are currently defined in the new level; the proposed base ranges are dormant until actors/regions are added. Check for collisions before adding either.
 - [x] Confirm `0x129` is unused in the inspected Jak 3 `level-info.gc`; recheck if the local source revision differs.
