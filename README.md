@@ -14,6 +14,7 @@ Experimental OpenGOAL-based Jak 3 custom-level project.
 - `custom_assets/jak3/levels/frontier/` – level JSONC, DGO descriptor and original GLB blockout.
 - `goal_src/jak3/levels/frontier/` – level-specific GOAL source.
 - `docs/` – development notes and validation checklist.
+- `tools/` – GLB structural validator and reproducible terrain blockout generator.
 - `patches/` – proposed source integration snippets; not yet approved for direct application.
 
 ## Requirements
