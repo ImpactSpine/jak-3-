@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceName": "Forgotten Frontier",
+  "lastUpdated": "2026-12-07T16:00:00Z",
+  "mods": {
+    "forgotten-frontier": {
+      "displayName": "Forgotten Frontier",
+      "description": "Progetto sperimentale di un nuovo livello per Jak 3. Versione in sviluppo: non ancora installabile dal Launcher. Segui il repository per aggiornamenti e build di test.",
+      "authors": [
+        "ImpactSpine"
+      ],
+      "tags": [
+        "custom-level",
+        "jak3",
+        "work-in-progress"
+      ],
+      "supportedGames": [
+        "jak3"
+      ],
+      "websiteUrl": "https://github.com/ImpactSpine/jak-3-",
+      "versions": [],
+      "externalLink": "https://github.com/ImpactSpine/jak-3-"
+    }
+  },
+  "texturePacks": {}
+}
