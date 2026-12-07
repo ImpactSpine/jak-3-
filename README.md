@@ -17,7 +17,17 @@ Experimental OpenGOAL-based Jak 3 custom-level project.
 - `tools/` – GLB structural validator, reproducible terrain blockout generator and safe Jak 3 source-integration helper (`prepare_frontier.py`).
 - `patches/` – proposed source integration snippets; not yet approved for direct application.
 
-## First local build\n\nSee [`docs/FIRST_BOOT_JAK3.md`](docs/FIRST_BOOT_JAK3.md). The optional staging helper copies the level assets and applies the two guarded source registrations to a matching Jak 3 `jak-project` checkout:\n\n```bash\npython tools/prepare_frontier.py /path/to/jak-project\n```\n\nThe helper creates backups before editing and refuses to overwrite different existing level assets or a used `0x129` level index. It does not run the compiler or game.\n\n## Requirements
+## First local build
+
+See [`docs/FIRST_BOOT_JAK3.md`](docs/FIRST_BOOT_JAK3.md). The optional staging helper copies the level assets and applies the two guarded source registrations to a matching Jak 3 `jak-project` checkout:
+
+```bash
+python tools/prepare_frontier.py /path/to/jak-project
+```
+
+The helper creates backups before editing and refuses to overwrite different existing level assets or a used `0x129` level index. It does not run the compiler or game.
+
+## Requirements
 - OpenGOAL Launcher and a legally obtained Jak 3 game installation.
 - A matching OpenGOAL `jak-project` source checkout.
 - Blender or another glTF 2.0 editor for level geometry.
