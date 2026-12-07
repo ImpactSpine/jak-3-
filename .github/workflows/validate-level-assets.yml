@@ -19,5 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Check integration helper syntax
+        run: python -m py_compile tools/prepare_frontier.py
       - name: Validate level JSONC and GLB structure
         run: python tools/validate_level_assets.py
