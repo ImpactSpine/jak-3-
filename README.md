@@ -2,19 +2,19 @@
 
 Experimental OpenGOAL-based Jak 3 custom-level project.
 
-> **Status: prototype / not yet build-verified.** This branch currently contains project documentation and a validation plan. It is not an installable OpenGOAL mod yet.
+> **Status: early prototype / not build-verified.** The repository is public and contains a first technical terrain blockout, but the level has not yet been compiled or loaded in Jak 3. It is not an installable OpenGOAL mod.
 
 ## Goals
 - Develop a new custom Jak 3 level named **Forgotten Frontier**.
 - Keep the original Jak 3 source and level definitions intact.
-- Build custom level assets and GOAL code against the OpenGOAL custom-level pipeline.
+- Build original level geometry, GOAL code and dependencies against the OpenGOAL custom-level pipeline.
 - Verify the level in-game before publishing a launcher-ready mod package.
 
 ## Repository layout
-- `docs/` – development notes and build checklist.
-- `mod/` – project-specific mod files and assets (to be added).
-- `patches/` – proposed source integration snippets (to be added after source validation).
-- `.github/workflows/` – future validation and packaging automation.
+- `custom_assets/jak3/levels/frontier/` – level JSONC, DGO descriptor and original GLB blockout.
+- `goal_src/jak3/levels/frontier/` – level-specific GOAL source.
+- `docs/` – development notes and validation checklist.
+- `patches/` – proposed source integration snippets; not yet approved for direct application.
 
 ## Requirements
 - OpenGOAL Launcher and a legally obtained Jak 3 game installation.
@@ -23,13 +23,15 @@ Experimental OpenGOAL-based Jak 3 custom-level project.
 - The OpenGOAL tools required by the custom-level build pipeline.
 
 ## Compatibility and asset policy
-The official Jak 3 `test-zone` is used as a reference, not as a level to overwrite. The new level needs unique identifiers for its level symbol, level index, actor ID range, region ID range and DGO name.
+The official Jak 3 `test-zone` is used as a reference, not as a level to overwrite. The new level needs unique identifiers for its level symbol, level index, actor ID range, region ID range and DGO name. Proposed identifiers remain unverified until checked against the exact source checkout.
+
+The current GLB is a small, original vertex-colored ground-grid blockout used to establish the asset pipeline. It is not the final environment.
 
 Do not commit retail game archives, extracted proprietary assets, audio banks or executable files. Use original project assets or assets with compatible redistribution rights.
 
 ## Milestones
-1. Inspect the official Jak 3 `test-zone` example.
-2. Build an independent minimal Forgotten Frontier level.
+1. Inspect the official Jak 3 `test-zone` example. **Complete.**
+2. Establish an independent level descriptor and original GLB blockout. **In progress; builder validation pending.**
 3. Compile with the OpenGOAL tools.
 4. Load in Jak 3 and verify spawn, collision, camera and level transition.
 5. Package as an OpenGOAL mod and add a Mod Source entry only after a successful test.
