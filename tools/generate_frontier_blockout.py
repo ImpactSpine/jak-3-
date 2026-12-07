@@ -101,7 +101,7 @@ def build_glb() -> bytes:
     json_chunk = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
     json_chunk += b" " * ((4 - len(json_chunk) % 4) % 4)
     json_block = struct.pack("<I4s", len(json_chunk), b"JSON") + json_chunk
-    bin_block = struct.pack("<I4s", len(binary), b"BIN\\0") + binary
+    bin_block = struct.pack("<I4s", len(binary), b"BIN\0") + binary
     total_length = 12 + len(json_block) + len(bin_block)
     return struct.pack("<4sII", b"glTF", 2, total_length) + json_block + bin_block
 
