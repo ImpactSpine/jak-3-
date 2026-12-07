@@ -22,6 +22,8 @@
 
 The level-load index was checked against the user's supplied source archive, but should be rechecked if their local checkout differs. Actor and region base IDs remain provisional and must be checked before adding actors or regions.
 
+- `docs/GAMEPLAY_BLOCKOUT_PLAN.md` now defines the first traversal graph (primary, optional high route and return route), approximate area anchors, collision/performance constraints and acceptance checks. It is a design plan only; it does not claim that platforms or routes are already present in the GLB.
+
 ## Remaining validation checklist
 - [x] Inspect the upstream Jak 3 builder and glTF extractor: empty actor arrays and actor-group arrays are handled; empty region-tree objects skip region generation; mesh primitives are extracted into collision by default unless explicitly ignored.
 - [ ] Run the actual OpenGOAL level builder against this descriptor and mesh.
