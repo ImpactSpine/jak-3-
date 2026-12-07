@@ -10,16 +10,7 @@
   "base_region_id": 100,
   "custom_models": [],
   "textures": [],
-  "region_trees": {
-    "camera": {"bsphere": [0, 0, 0, 100], "regions": []},
-    "target": {"bsphere": [0, 0, 0, 100], "regions": []},
-    "data": {},
-    "water": {"bsphere": [0, 0, 0, 100], "regions": []},
-    "city_vis": {},
-    "sample": {},
-    "light": {},
-    "entity": {}
-  },
+  "region_trees": {},
   "actor_groups": [],
   "actors": []
 }
