@@ -12,8 +12,8 @@ SOURCE_ASSETS = ROOT / "custom_assets/jak3/levels/frontier"
 GAME_GP = Path("goal_src/jak3/game.gp")
 LEVEL_INFO = Path("goal_src/jak3/engine/level/level-info.gc")
 GAME_ANCHOR = '(custom-level-cgo "TSZ.DGO" "test-zone/testzone.gd")'
-LEVEL_ANCHOR = "(#when PC_PORT\\n  (cons! *level-load-list* 'test-zone)\\n  )"
-GAME_INSERT = '\\n\\n;; Forgotten Frontier custom level\\n(build-custom-level "frontier")\\n(custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")'
+LEVEL_ANCHOR = "(#when PC_PORT\n  (cons! *level-load-list* 'test-zone)\n  )"
+GAME_INSERT = '\n\n;; Forgotten Frontier custom level\n(build-custom-level "frontier")\n(custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")'
 
 
 def backup(path: Path) -> None:
@@ -64,7 +64,7 @@ def patch_level_info(project: Path) -> None:
         raise SystemExit("Could not find exactly one test-zone PC_PORT registration in level-info.gc")
     snippet = (ROOT / "patches/level-info-frontier.gc.txt").read_text(encoding="utf-8")
     backup(path)
-    path.write_text(text.replace(LEVEL_ANCHOR, LEVEL_ANCHOR + "\\n\\n" + snippet, 1), encoding="utf-8")
+    path.write_text(text.replace(LEVEL_ANCHOR, LEVEL_ANCHOR + "\n\n" + snippet, 1), encoding="utf-8")
     print(f"Patched: {path}")
 
 
@@ -80,7 +80,7 @@ def main() -> None:
     copy_assets(project)
     patch_game_gp(project)
     patch_level_info(project)
-    print("\\nForgotten Frontier source integration staged.")
+    print("\nForgotten Frontier source integration staged.")
     print("Next: launch goalc for Jak 3 and run (mi). Then start gk in debug mode and choose Game > Continue > frontier-start.")
     print("This script does not compile or launch the game.")
 
