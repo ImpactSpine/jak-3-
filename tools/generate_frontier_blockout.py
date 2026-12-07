@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Generate the original, texture-free Forgotten Frontier terrain GLB."""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+from pathlib import Path
+
+
+def build_glb() -> bytes:
+    grid = 5
+    coords = [-80.0 + i * 40.0 for i in range(grid)]
+    vertices = []
+    for z in coords:
+        for x in coords:
+            shelf = 7.5 / (1.0 + math.exp(-(x - 28.0) / 5.5))
+            ridge = 3.0 * math.exp(-((z + 38.0) / 17.0) ** 2) * math.exp(-((x + 28.0) / 42.0) ** 2)
+            western_mound = 2.2 * math.exp(-(((x + 48.0) / 18.0) ** 2 + ((z - 18.0) / 25.0) ** 2))
+            basin = -1.4 * math.exp(-(((x - 2.0) / 34.0) ** 2 + ((z + 5.0) / 30.0) ** 2))
+            undulation = 0.55 * math.sin(x / 13.0) * math.cos(z / 17.0) + 0.25 * math.sin((x + z) / 8.0)
+            pass_cut = 3.6 * math.exp(-((z - 8.0) / 13.0) ** 2) * math.exp(-((x - 29.0) / 13.0) ** 2)
+            vertices.append((x, shelf + ridge + western_mound + basin + undulation - pass_cut, z))
+
+    indices = []
+    for row in range(grid - 1):
+        for col in range(grid - 1):
+            a = row * grid + col
+            b, c, d = a + 1, a + grid, a + grid + 1
+            indices.extend((a, c, b, b, c, d))
+
+    normals = [[0.0, 0.0, 0.0] for _ in vertices]
+    for offset in range(0, len(indices), 3):
+        ia, ib, ic = indices[offset:offset + 3]
+        a, b, c = vertices[ia], vertices[ib], vertices[ic]
+        u = tuple(b[i] - a[i] for i in range(3))
+        v = tuple(c[i] - a[i] for i in range(3))
+        normal = (u[1] * v[2] - u[2] * v[1],
+                  u[2] * v[0] - u[0] * v[2],
+                  u[0] * v[1] - u[1] * v[0])
+        for vertex_index in (ia, ib, ic):
+            for axis in range(3):
+                normals[vertex_index][axis] += normal[axis]
+    for normal in normals:
+        length = math.sqrt(sum(component * component for component in normal)) or 1.0
+        normal[:] = [component / length for component in normal]
+
+    colors = []
+    for x, y, z in vertices:
+        if y > 6.0:
+            base = (0.56, 0.52, 0.43)
+        elif y > 3.0:
+            base = (0.48, 0.46, 0.36)
+        elif y < 0.0:
+            base = (0.31, 0.38, 0.30)
+        else:
+            base = (0.39, 0.43, 0.32)
+        variation = 0.025 * math.sin(x * 0.17 + z * 0.11)
+        colors.append(tuple(max(0.0, min(1.0, value + variation)) for value in base) + (1.0,))
+
+    binary = bytearray()
+    views = []
+
+    def add_buffer(data: bytes, target: int) -> int:
+        while len(binary) % 4:
+            binary.append(0)
+        offset = len(binary)
+        binary.extend(data)
+        views.append({"buffer": 0, "byteOffset": offset, "byteLength": len(data), "target": target})
+        return len(views) - 1
+
+    position_view = add_buffer(b"".join(struct.pack("<3f", *v) for v in vertices), 34962)
+    normal_view = add_buffer(b"".join(struct.pack("<3f", *v) for v in normals), 34962)
+    color_view = add_buffer(b"".join(struct.pack("<4f", *v) for v in colors), 34962)
+    index_view = add_buffer(struct.pack(f"<{len(indices)}H", *indices), 34963)
+    while len(binary) % 4:
+        binary.append(0)
+
+    gltf = {
+        "asset": {"version": "2.0", "generator": "Forgotten Frontier original blockout generator"},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0, "name": "Frontier_terrain_collision"}],
+        "meshes": [{"name": "Frontier_terrain", "primitives": [{
+            "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
+            "indices": 3, "mode": 4
+        }]}],
+        "buffers": [{"byteLength": len(binary)}],
+        "bufferViews": views,
+        "accessors": [
+            {"bufferView": position_view, "componentType": 5126, "count": len(vertices), "type": "VEC3",
+             "min": [-80.0, min(v[1] for v in vertices), -80.0],
+             "max": [80.0, max(v[1] for v in vertices), 80.0]},
+            {"bufferView": normal_view, "componentType": 5126, "count": len(vertices), "type": "VEC3"},
+            {"bufferView": color_view, "componentType": 5126, "count": len(vertices), "type": "VEC4"},
+            {"bufferView": index_view, "componentType": 5123, "count": len(indices), "type": "SCALAR",
+             "min": [0], "max": [max(indices)]},
+        ],
+    }
+    json_chunk = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    json_chunk += b" " * ((4 - len(json_chunk) % 4) % 4)
+    json_block = struct.pack("<I4s", len(json_chunk), b"JSON") + json_chunk
+    bin_block = struct.pack("<I4s", len(binary), b"BIN\\0") + binary
+    total_length = 12 + len(json_block) + len(bin_block)
+    return struct.pack("<4sII", b"glTF", 2, total_length) + json_block + bin_block
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path,
+                        default=Path("custom_assets/jak3/levels/frontier/frontier.glb"))
+    args = parser.parse_args()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    data = build_glb()
+    args.output.write_bytes(data)
+    print(f"Wrote {args.output} ({len(data)} bytes; 25 vertices; 32 triangles)")
+
+
+if __name__ == "__main__":
+    main()
