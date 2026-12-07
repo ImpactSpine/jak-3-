@@ -1,4 +1,4 @@
-;; Proposed integration snippet. Verify placement in the current Jak 3 game.gp.
+;; Add these entries in the Jak 3 custom-level section of game.gp.
+;; The builder generates frontier.go; no custom actor GOAL object is needed yet.
 (build-custom-level "frontier")
-(goal-src "levels/frontier/frontier-obs.gc" "process-focusable")
 (custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")
