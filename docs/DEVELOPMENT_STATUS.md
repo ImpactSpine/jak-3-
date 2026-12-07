@@ -22,6 +22,7 @@
 
 The level-load index was checked against the user's supplied source archive, but should be rechecked if their local checkout differs. Actor and region base IDs remain provisional and must be checked before adding actors or regions.
 
+- `docs/FIRST_BOOT_JAK3.md` documents the exact source integration, `(mi)` build, debug-mode launch and Continue-menu test sequence. It also records that the `bg-custom` helper is commented out in the current Jak 3 debug source, so the Jak 1 direct-load instruction must not be blindly applied.
 - `docs/GAMEPLAY_BLOCKOUT_PLAN.md` now defines the first traversal graph (primary, optional high route and return route), approximate area anchors, collision/performance constraints and acceptance checks. It is a design plan only; it does not claim that platforms or routes are already present in the GLB.
 
 ## Remaining validation checklist
