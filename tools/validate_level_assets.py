@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Structural checks for the original Forgotten Frontier level assets.
-
-This does not replace the OpenGOAL level builder or an in-game test.
-"""
+"""Structural checks for Forgotten Frontier assets; not an OpenGOAL build test."""
 from __future__ import annotations
 
 import json
@@ -12,7 +9,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LEVEL = ROOT / "custom_assets/jak3/levels/frontier"
 JSONC = LEVEL / "frontier.jsonc"
-GLB = LEVEL / "frontier.glb"
 
 
 def fail(message: str) -> None:
@@ -25,24 +21,29 @@ def main() -> None:
     except Exception as exc:
         fail(f"frontier.jsonc is not valid JSON/JSONC without comments: {exc}")
 
-    for key in ("long_name", "iso_name", "nickname", "gltf_file",
-                "double_sided_collide", "region_trees", "actors"):
+    required = ("long_name", "iso_name", "nickname", "gltf_file",
+                "double_sided_collide", "region_trees", "actors")
+    for key in required:
         if key not in level:
             fail(f"missing required level field: {key}")
 
-    if len(level["long_name"]) > 10:
-        fail("long_name exceeds the 10-character limit")
-    if len(level["iso_name"]) > 8 or level["iso_name"] != level["iso_name"].upper():
+    if not isinstance(level["long_name"], str) or not 1 <= len(level["long_name"]) <= 10:
+        fail("long_name must be a non-empty string of at most 10 characters")
+    if not isinstance(level["iso_name"], str) or len(level["iso_name"]) > 8 or level["iso_name"] != level["iso_name"].upper():
         fail("iso_name must be uppercase and at most 8 characters")
-    if len(level["nickname"]) != 3 or level["nickname"] != level["nickname"].lower():
+    if not isinstance(level["nickname"], str) or len(level["nickname"]) != 3 or level["nickname"] != level["nickname"].lower():
         fail("nickname must be exactly 3 lowercase characters")
+    if not isinstance(level["region_trees"], dict):
+        fail("region_trees must be a JSON object")
+    if not isinstance(level["actors"], list):
+        fail("actors must be a JSON array")
 
     glb_path = ROOT / level["gltf_file"]
     if not glb_path.is_file():
         fail(f"GLB referenced by JSONC does not exist: {glb_path}")
 
     data = glb_path.read_bytes()
-    if len(data) < 20:
+    if len(data) < 28:
         fail("GLB is too short")
     magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
     if magic != b"glTF" or version != 2:
@@ -63,21 +64,60 @@ def main() -> None:
         fail(f"GLB JSON chunk is invalid: {exc}")
 
     bin_length, bin_type = struct.unpack_from("<I4s", data, json_end)
+    bin_start = json_end + 8
     if bin_type != b"BIN\0":
         fail("second GLB chunk must be BIN")
-    if json_end + 8 + bin_length != len(data):
+    if bin_start + bin_length != len(data):
         fail("BIN chunk length does not match the end of the GLB")
-    if not gltf.get("meshes") or not gltf.get("accessors"):
-        fail("GLB must contain at least one mesh and accessor")
-    attributes = gltf["meshes"][0]["primitives"][0].get("attributes", {})
-    if "POSITION" not in attributes or "COLOR_0" not in attributes:
-        fail("mesh must contain POSITION and COLOR_0 attributes")
-    if "NORMAL" not in attributes:
-        fail("mesh must contain NORMAL attributes")
+    binary = data[bin_start:bin_start + bin_length]
+
+    if not gltf.get("meshes") or not gltf.get("accessors") or not gltf.get("bufferViews"):
+        fail("GLB must contain meshes, accessors and bufferViews")
+    if not gltf.get("buffers") or gltf["buffers"][0].get("byteLength", -1) > len(binary):
+        fail("GLB buffer declaration exceeds its BIN chunk")
+
+    for i, view in enumerate(gltf["bufferViews"]):
+        offset = view.get("byteOffset", 0)
+        length = view.get("byteLength", -1)
+        if offset < 0 or length < 0 or offset + length > len(binary):
+            fail(f"bufferView {i} is outside the BIN chunk")
+
+    for i, accessor in enumerate(gltf["accessors"]):
+        view_index = accessor.get("bufferView")
+        if view_index is None or not 0 <= view_index < len(gltf["bufferViews"]):
+            fail(f"accessor {i} has no valid bufferView")
+        if accessor.get("count", 0) <= 0:
+            fail(f"accessor {i} has no elements")
+
+    triangle_count = 0
+    primitive_count = 0
+    for mesh in gltf["meshes"]:
+        for primitive in mesh.get("primitives", []):
+            primitive_count += 1
+            if primitive.get("mode", 4) != 4:
+                fail("all level primitives must use TRIANGLES mode")
+            attributes = primitive.get("attributes", {})
+            for semantic in ("POSITION", "NORMAL", "COLOR_0"):
+                if semantic not in attributes:
+                    fail(f"mesh primitive is missing {semantic}")
+                accessor_index = attributes[semantic]
+                if not 0 <= accessor_index < len(gltf["accessors"]):
+                    fail(f"mesh primitive has invalid {semantic} accessor")
+            indices_index = primitive.get("indices")
+            if indices_index is None or not 0 <= indices_index < len(gltf["accessors"]):
+                fail("mesh primitive must have a valid index accessor")
+            indices = gltf["accessors"][indices_index]
+            if indices.get("count", 0) % 3:
+                fail("triangle index count must be divisible by 3")
+            triangle_count += indices["count"] // 3
+
+    if primitive_count == 0 or triangle_count == 0:
+        fail("GLB must contain at least one indexed triangle primitive")
 
     print("Forgotten Frontier asset structure: PASS")
-    print(f"  GLB: {len(data)} bytes; {len(gltf['meshes'])} mesh(es)")
-    print("  Note: OpenGOAL compilation and in-game loading are not tested here.")
+    print(f"  GLB: {len(data)} bytes; {primitive_count} primitive(s); {triangle_count} triangle(s)")
+    print("  Collision note: OpenGOAL extracts collision triangles from mesh primitives by default.")
+    print("  OpenGOAL compilation and in-game loading are not tested here.")
 
 
 if __name__ == "__main__":
