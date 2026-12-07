@@ -11,6 +11,7 @@ This note records constraints confirmed in the current OpenGOAL Jak 3 level buil
 - When `automatic_wall_detection` is enabled, faces whose upward normal component falls below the cosine of `automatic_wall_angle` are tagged as walls.
 - `double_sided_collide` duplicates collision faces with reversed winding; keep it disabled unless the level genuinely needs two-sided collision.
 - The builder emits a warning if it finds no collision faces.
+- The builder writes the GOAL object file separately from the PC-side level data. With `gen_fr3` enabled, it writes the PC level data under `out/<output_prefix>/fr3`; the custom DGO descriptor packages the generated `.go` object, not the FR3 file.
 - Non-empty `textures` or `art_groups` make the builder locate and inspect the user's Jak 3 ISO. Keep those arrays empty for the first geometry-only test; add dependencies deliberately later.
 - Empty `region_trees` are accepted. Add camera, target, water or other region trees only when the level actually defines regions.
 
