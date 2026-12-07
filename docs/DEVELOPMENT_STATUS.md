@@ -4,8 +4,8 @@
 - The repository is public and development continues on `feature/forgotten-frontier`; `main` is kept separate from experimental integration.
 - The level folder contains a JSON descriptor, a DGO descriptor containing the generated level object, and a GLB blockout mesh.
 - A dependency-free validator checks the descriptor and GLB container in `tools/validate_level_assets.py`; GitHub Actions runs it on pushes and pull requests.
-- The GLB is a structurally valid glTF 2.0 binary container: its declared file length matches its actual length, its JSON and BIN chunks are present, and it contains a 5×5 vertex-color ground grid with normals and triangle indices.
-- The mesh is only a technical blockout floor: one indexed primitive with 25 vertices and 32 triangles over a 40×40-unit X/Z area. It is not the Forgotten Frontier environment art and has not yet been loaded through the OpenGOAL level builder.
+- The GLB is a structurally valid glTF 2.0 binary container: its declared file length matches its actual length, its JSON and BIN chunks are present, and it contains a 5×5 vertex-color terrain grid with computed normals and triangle indices.
+- The mesh is only a technical blockout floor: one indexed primitive with 25 vertices and 32 triangles over a 160×160-unit X/Z area. It now includes a raised eastern shelf, a low saddle/pass and gently varying basin/ridge elevations. It is not the Forgotten Frontier environment art and has not yet been loaded through the OpenGOAL level builder.
 - The descriptor now uses an empty `region_trees` object because the prototype defines no regions. The inspected Jak 3 builder skips region-tree generation when this object is empty.
 - `docs/LEVEL_GEOMETRY_RULES.md` records confirmed glTF/collision behavior from the current upstream extractor, including the default collision treatment of mesh primitives and the need to explicitly ignore decorative geometry.
 - The official OpenGOAL Jak 3 test-zone JSONC and DGO descriptor have been inspected as references. Their test actors, textures and art-group dependencies are not copied into this level.
