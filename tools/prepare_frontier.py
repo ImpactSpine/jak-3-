@@ -127,7 +127,7 @@ def preflight(project: Path) -> tuple[bool, bool]:
         # Ignore GOAL comments and quoted strings so notes cannot reserve a real index.
         if re.search(r":index\s+#x129\b", active_info_text):
             raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
-        if info_text.count(LEVEL_ANCHOR) != 1:
+        if active_info_text.count(LEVEL_ANCHOR) != 1:
             raise SystemExit("Could not find exactly one test-zone PC_PORT registration in level-info.gc")
     return has_build, has_definition
 
@@ -145,7 +145,8 @@ def copy_assets(project: Path) -> None:
 def patch_game_gp(project: Path) -> None:
     path = project / GAME_GP
     text = path.read_text(encoding="utf-8")
-    if BUILD_LINE in text and DGO_LINE in text:
+    active_text = strip_goal_comments(text)
+    if BUILD_LINE in active_text and DGO_LINE in active_text:
         print("game.gp already contains the complete Frontier registration")
         return
     backup(path)
