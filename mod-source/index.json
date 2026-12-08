@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceName": "ImpactSpine - Jak 4",
+  "lastUpdated": "2026-12-08T00:00:00Z",
+  "mods": {
+    "forgotten-frontier": {
+      "displayName": "Jak 4: Legacy of the Dark Makers – Forgotten Frontier",
+      "description": "An original Jak 3 OpenGOAL custom-level adventure and the first playable slice of the fan-made Jak 4 project.",
+      "authors": ["ImpactSpine"],
+      "tags": ["custom-level", "gameplay"],
+      "supportedGames": ["jak3"],
+      "versions": [],
+      "perGameConfig": {
+        "jak3": {
+          "displayName": "Forgotten Frontier",
+          "description": "Explore the Forgotten Frontier, investigate an unknown Eco signal and uncover the entrance to a buried Precursor installation."
+        }
+      }
+    }
+  },
+  "texturePacks": {}
+}
