@@ -36,7 +36,7 @@ def strip_goal_comments(source: str) -> str:
             if escaped:
                 escaped = False
                 continue
-            if in_string and char == "\\\\":
+            if in_string and char == "\\":
                 escaped = True
                 continue
             if char == '"':
@@ -60,7 +60,7 @@ def mask_goal_strings(source: str) -> str:
                 masked[index] = " "
             if escaped:
                 escaped = False
-            elif char == "\\\\":
+            elif char == "\\":
                 escaped = True
             elif char == '"':
                 in_string = False
@@ -81,7 +81,7 @@ def replace_active_anchor(source: str, anchor: str, insertion: str) -> str:
             if escaped:
                 escaped = False
                 continue
-            if in_string and char == "\\\\":
+            if in_string and char == "\\":
                 escaped = True
                 continue
             if char == '"':
