@@ -40,7 +40,7 @@ def bootstrap(destination: Path, check_only: bool = False) -> None:
         raise SystemExit(f"Missing staging helper: {STAGER}")
 
     run([
-        "git", "clone", "--filter=blob:none", "--no-checkout",
+        "git", "clone", "--filter=blob:none", "--depth", "1", "--no-checkout",
         "--single-branch", "--branch", BASE_BRANCH, BASE_URL, str(destination)
     ])
     run(["git", "fetch", "--depth", "1", "origin", BASE_COMMIT], cwd=destination)
