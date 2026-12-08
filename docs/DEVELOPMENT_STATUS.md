@@ -43,3 +43,12 @@
 
 ## Important limitation
 The project is not yet compiled, playable, or installable. GitHub Actions validates source helper behavior and asset structure; it does not execute the OpenGOAL level builder, generate the DGO with the real toolchain, or launch Jak 3. Those steps require the user's local OpenGOAL jak-project checkout, compiler and game installation.
+
+## Latest staging preflight hardening
+
+- The index guard now strips GOAL comments and ignores index-like text inside quoted strings before checking `#x129`.
+- Preflight detects active `game.gp` and `level-info.gc` registrations rather than accepting commented-out examples as real registrations.
+- Anchor insertion masks comments without changing source offsets, then replaces exactly one active anchor. This is required because the level-info anchor spans multiple lines.
+- Regression tests were added for quoted semicolons, escaped quotes, comment-only registrations/anchors, and insertion at active anchors when commented examples appear earlier in the file.
+- The upstream `project-lib.gp` macro audit confirms the descriptor path `custom_assets/jak3/levels/frontier/frontier.jsonc`, generated object `$OUT/obj/frontier.go`, DGO descriptor path `custom_assets/jak3/levels/frontier/frontier.gd`, and archive `$OUT/iso/FRONTIER.DGO` agree with the current files.
+- These are code changes and static source checks only. The new tests have not been executed in this environment, no current Actions run is visible, and the OpenGOAL builder/DGO tool/runtime remain untested.
