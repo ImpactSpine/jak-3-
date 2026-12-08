@@ -26,7 +26,7 @@ This note records constraints confirmed in the current OpenGOAL Jak 3 level buil
 
 ## Current blockout
 
-The committed GLB currently contains one indexed triangle primitive: 81 vertices and 384 indices (128 triangles), spanning X/Z from -80 to +80. It is a denser coarse terrain blockout with a raised eastern shelf, a shallow pass through that shelf, and gentle basin/ridge elevation changes. It remains deliberately texture-free and has no separate props or gameplay actors. The mesh can be regenerated with `python tools/generate_frontier_blockout.py`; the generator uses a 9×9 vertex grid. The repository validator confirms the GLB container and referenced buffer ranges; it does not execute OpenGOAL's mesh extractor or prove collision behavior in-game.
+The committed GLB currently contains one indexed triangle primitive with 225 vertices and 600 indices (200 triangles): an 81-vertex 9×9 terrain grid plus six low-profile box platforms (24 vertices and 36 indices each). It spans X/Z from -80 to +80 and has a raised eastern shelf, a shallow pass through that shelf, and gentle basin/ridge elevation changes. It remains deliberately texture-free and has no separate props or gameplay actors. The mesh can be regenerated with `python tools/generate_frontier_blockout.py`. The repository validator checks GLB container and accessor bounds, actual index values, finite positions/colors, unit normals, duplicate/degenerate triangles, and winding/normal consistency; it does not execute OpenGOAL's mesh extractor or prove collision behavior in-game.
 
 ## Source files inspected
 

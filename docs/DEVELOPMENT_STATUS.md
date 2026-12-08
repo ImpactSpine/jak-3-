@@ -4,7 +4,7 @@
 - The repository is public and development continues on `feature/forgotten-frontier`; `main` is kept separate from experimental integration.
 - The level folder contains a JSON descriptor, a DGO descriptor containing the generated level object, and an original GLB blockout mesh.
 - A dependency-free validator checks the descriptor and GLB container in `tools/validate_level_assets.py`; GitHub Actions runs it on pushes and pull requests. The validator now checks GLB chunk alignment, exact BIN-buffer length, bufferView bounds, accessor element bounds/strides, and unsigned triangle-index accessor types.
-- The GLB is an original glTF 2.0 binary blockout with a 9×9 terrain grid plus six low-profile platform boxes: 225 vertices and 200 triangles in one indexed primitive. It has vertex colors, generated normals, a raised eastern shelf, a low saddle/pass, and gently varying basin/ridge elevations.
+- The GLB is an original glTF 2.0 binary blockout with a 9×9 terrain grid plus six low-profile platform boxes: 225 vertices and 200 triangles in one indexed primitive. It has vertex colors, generated normals, a raised eastern shelf, a low saddle/pass, and gently varying basin/ridge elevations. The validator additionally checks triangle area, duplicate faces, unit normals, and winding/normal consistency.
 - The mesh remains technical collision-first blockout geometry, not final Forgotten Frontier environment art. It has not yet been loaded through the OpenGOAL level builder.
 - The descriptor uses an empty `region_trees` object because the prototype defines no regions. The inspected Jak 3 builder skips region-tree generation when this object is empty.
 - `docs/LEVEL_GEOMETRY_RULES.md` records confirmed glTF/collision behavior from the inspected upstream extractor, including the default collision treatment of mesh primitives and the need to keep decorative geometry out of collision.
@@ -30,6 +30,7 @@ The level-load index was checked against the user's supplied source archive, but
 - [x] Inspect the upstream Jak 3 builder and glTF extractor: empty actor arrays and actor-group arrays are handled; empty region-tree objects skip region generation; mesh primitives are extracted into collision by default unless explicitly ignored.
 - [x] Confirm the first validator-hardening commit passes GitHub Actions (`48102197806`, conclusion: success).
 - [x] Confirm the latest binary-index and vertex-attribute checks pass GitHub Actions (`48102493363`, conclusion: success).
+- [ ] Run the new triangle-degeneracy, duplicate-face and winding/normal checks in CI.
 - [ ] Run the actual OpenGOAL level builder against this descriptor and regenerated traversal mesh.
 - [x] Confirm no actor or region entries are currently defined in the new level; the proposed base ranges are dormant until actors/regions are added. Check for collisions before adding either.
 - [x] Confirm `0x129` is unused in the inspected `level-info.gc`; recheck if the local source revision differs.

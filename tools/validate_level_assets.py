@@ -170,10 +170,22 @@ def main() -> None:
                 view = gltf["bufferViews"][accessor["bufferView"]]
                 stride = view.get("byteStride", 12)
                 start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+                vectors = []
                 for item in range(vertex_count):
                     values = struct.unpack_from("<3f", binary, start + item * stride)
                     if not all(math.isfinite(value) for value in values):
                         fail(f"{semantic} contains a non-finite value at vertex {item}")
+                    vectors.append(values)
+                if semantic == "POSITION":
+                    positions = vectors
+                else:
+                    normals = vectors
+
+                if semantic == "NORMAL":
+                    for item, normal in enumerate(normals):
+                        length = math.sqrt(sum(component * component for component in normal))
+                        if not 0.98 <= length <= 1.02:
+                            fail(f"NORMAL is not unit length at vertex {item} (length={length:.5f})")
             color_accessor = gltf["accessors"][attributes["COLOR_0"]]
             if color_accessor.get("componentType") != 5126 or color_accessor.get("type") != "VEC4":
                 fail("COLOR_0 must use a float VEC4 accessor")
@@ -185,6 +197,36 @@ def main() -> None:
                 if not all(math.isfinite(value) and 0.0 <= value <= 1.0 for value in rgba):
                     fail(f"COLOR_0 contains an invalid color at vertex {item}")
             triangle_count += indices["count"] // 3
+
+            # Validate actual triangle geometry against the supplied vertex normals.
+            seen_triangles = set()
+            min_area = float("inf")
+            for item in range(0, indices["count"], 3):
+                tri = tuple(struct.unpack_from(index_format, binary, index_start + offset * index_stride)[0]
+                            for offset in (item, item + 1, item + 2))
+                if len(set(tri)) != 3:
+                    fail(f"triangle {item // 3} repeats a vertex index")
+                canonical = tuple(sorted(tri))
+                if canonical in seen_triangles:
+                    fail(f"triangle {item // 3} duplicates an earlier triangle")
+                seen_triangles.add(canonical)
+
+                a, b, c = (positions[index] for index in tri)
+                ab = tuple(b[axis] - a[axis] for axis in range(3))
+                ac = tuple(c[axis] - a[axis] for axis in range(3))
+                face = (ab[1] * ac[2] - ab[2] * ac[1],
+                        ab[2] * ac[0] - ab[0] * ac[2],
+                        ab[0] * ac[1] - ab[1] * ac[0])
+                face_length = math.sqrt(sum(component * component for component in face))
+                area = face_length * 0.5
+                min_area = min(min_area, area)
+                if not math.isfinite(area) or area < 1e-6:
+                    fail(f"triangle {item // 3} is degenerate (area={area:.8g})")
+                for vertex_index in tri:
+                    dot = sum(face[axis] * normals[vertex_index][axis] for axis in range(3)) / face_length
+                    if dot < 0.10:
+                        fail(f"triangle {item // 3} has inconsistent winding/normals at vertex {vertex_index} (dot={dot:.4f})")
+            print(f"  Mesh quality: min triangle area {min_area:.5f}; no degenerate/duplicate faces; normals aligned")
 
     if primitive_count == 0 or triangle_count == 0:
         fail("GLB must contain at least one indexed triangle primitive")
