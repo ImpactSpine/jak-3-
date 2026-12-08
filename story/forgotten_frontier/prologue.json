@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "story_id": "forgotten_frontier_prologue",
+  "title": "A Signal Beyond the Frontier",
+  "status": "narrative_prototype",
+  "runtime_implemented": false,
+  "entry_level": "frontier",
+  "entry_continue": "frontier-start",
+  "save_profile": "jak4_legacy",
+  "description": "Original opening-story beat sheet for the first Forgotten Frontier slice. This data is design content only; it is not yet consumed by the OpenGOAL runtime.",
+  "beats": [
+    {
+      "id": "arrival",
+      "order": 10,
+      "kind": "environmental",
+      "trigger": "level_start",
+      "location": "frontier-start",
+      "speaker": "narrator",
+      "text": "The wind moves through the broken stone. Beyond the ridge, something answers the silence with a pulse of light.",
+      "objective": "Reach the old signal platform.",
+      "runtime_status": "design_only"
+    },
+    {
+      "id": "daxter_first_reaction",
+      "order": 20,
+      "kind": "dialogue",
+      "trigger": "approach_signal_platform",
+      "location": "signal-platform",
+      "speaker": "daxter",
+      "text": "Great. Ancient ruins, strange lights, and absolutely no signs saying 'safe to touch'. This is already my kind of disaster.",
+      "objective": "Inspect the signal device.",
+      "runtime_status": "design_only"
+    },
+    {
+      "id": "keira_signal_reading",
+      "order": 30,
+      "kind": "radio_dialogue",
+      "trigger": "inspect_signal_device",
+      "location": "signal-platform",
+      "speaker": "keira",
+      "text": "Jak, I'm reading two familiar Eco signatures... Dark and Light. There's a third frequency underneath them. I can't identify it.",
+      "objective": "Stabilize the signal relay.",
+      "runtime_status": "design_only"
+    },
+    {
+      "id": "the_response",
+      "order": 40,
+      "kind": "environmental",
+      "trigger": "relay_stabilized",
+      "location": "signal-platform",
+      "speaker": "unknown_signal",
+      "text": "The keeper has returned. The key is still alive.",
+      "objective": "Find the source of the transmission.",
+      "runtime_status": "design_only"
+    },
+    {
+      "id": "daxter_retreat",
+      "order": 50,
+      "kind": "dialogue",
+      "trigger": "signal_response",
+      "location": "signal-platform",
+      "speaker": "daxter",
+      "text": "Okay, it talks. That's new. I'm officially voting that we leave before it starts asking for our names.",
+      "objective": "Follow the signal toward the eastern ridge.",
+      "runtime_status": "design_only"
+    },
+    {
+      "id": "frontier_hook",
+      "order": 60,
+      "kind": "mission_transition",
+      "trigger": "reach_eastern_ridge",
+      "location": "eastern-shelf",
+      "speaker": "jak",
+      "text": "",
+      "objective": "Locate the buried Precursor installation.",
+      "runtime_status": "design_only"
+    }
+  ]
+}
