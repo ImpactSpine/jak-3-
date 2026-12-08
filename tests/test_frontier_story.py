@@ -36,7 +36,12 @@ class FrontierStoryTests(unittest.TestCase):
         broken["runtime_implemented"] = True
         self.assertTrue(any("runtime_implemented" in e for e in validator.validate_story(broken)))
 
-    def test_out_of_order_beats_are_rejected(self):\n        broken = json.loads(json.dumps(self.story))\n        broken["beats"][1]["order"] = 5\n        self.assertTrue(any("ascending order" in e for e in validator.validate_story(broken)))\n\n    def test_continue_point_matches_level_registration(self):
+    def test_out_of_order_beats_are_rejected(self):
+        broken = json.loads(json.dumps(self.story))
+        broken["beats"][1]["order"] = 5
+        self.assertTrue(any("ascending order" in e for e in validator.validate_story(broken)))
+
+    def test_continue_point_matches_level_registration(self):
         broken = json.loads(json.dumps(self.story))
         broken["entry_continue"] = "start"
         self.assertTrue(any("entry_continue" in e for e in validator.validate_story(broken)))
