@@ -83,3 +83,12 @@ The project is not yet compiled, playable, or installable. GitHub Actions valida
 - Latest CI run `48114199946` on commit `d109822eca93d76413db10c5d0c67e5f46008339` completed successfully.
 - No release archive exists yet. The next blocking work is to integrate the level into a Jak 3-compatible OpenGOAL mod base, compile and test it, build a Windows archive, publish a release, then populate the catalog version and verify the install-to-dedicated-page flow in Launcher.
 - Do not add the draft source to Launcher yet; doing so before a real release would create a non-installable or invisible listing, not the desired page.
+
+
+## Pinned Jak 3 mod-base bootstrap (2026-12-08)
+
+- Confirmed the clean technical base is `whozghiar/jak-project` on `master-dev`, pinned at `693a6e9a6808d9585e71016584f691b73401f0b3`; the related multiplayer repository is a derived mod, not the clean base.
+- Added `tools/bootstrap_frontier_mod_base.py`, which shallow-clones and verifies the pinned revision in a new directory, then calls the guarded Frontier staging helper.
+- Added tests for the pinned revision and no-overwrite behavior, and documented the bootstrap command in `docs/FIRST_BOOT_JAK3.md`.
+- CI run `48114760255` passed, including the new bootstrap tests. The latest shallow-clone optimization and documentation changes are queued for the next CI run.
+- Still blocked on a local OpenGOAL compile and cold-boot gameplay check. The Launcher catalog remains a non-installable draft until a verified Windows package can be produced and published from an ImpactSpine-owned mod repository.
