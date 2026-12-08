@@ -9,6 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LEVEL = ROOT / "custom_assets/jak3/levels/frontier"
 JSONC = LEVEL / "frontier.jsonc"
+COMPONENT_SIZES = {5121: 1, 5123: 2, 5125: 4, 5126: 4}
+TYPE_COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4,
+                   "MAT2": 4, "MAT3": 9, "MAT4": 16}
 
 
 def fail(message: str) -> None:
@@ -29,7 +32,7 @@ def main() -> None:
 
     if not isinstance(level["long_name"], str) or not 1 <= len(level["long_name"]) <= 10:
         fail("long_name must be a non-empty string of at most 10 characters")
-    if not isinstance(level["iso_name"], str) or len(level["iso_name"]) > 8 or level["iso_name"] != level["iso_name"].upper():
+    if not isinstance(level["iso_name"], str) or not 1 <= len(level["iso_name"]) <= 8 or level["iso_name"] != level["iso_name"].upper():
         fail("iso_name must be uppercase and at most 8 characters")
     if not isinstance(level["nickname"], str) or len(level["nickname"]) != 3 or level["nickname"] != level["nickname"].lower():
         fail("nickname must be exactly 3 lowercase characters")
@@ -37,8 +40,12 @@ def main() -> None:
         fail("region_trees must be a JSON object")
     if not isinstance(level["actors"], list):
         fail("actors must be a JSON array")
+    if not isinstance(level["gltf_file"], str):
+        fail("gltf_file must be a repository-relative path")
 
-    glb_path = ROOT / level["gltf_file"]
+    glb_path = (ROOT / level["gltf_file"]).resolve()
+    if ROOT.resolve() not in glb_path.parents:
+        fail("gltf_file must resolve inside the repository")
     if not glb_path.is_file():
         fail(f"GLB referenced by JSONC does not exist: {glb_path}")
 
@@ -52,8 +59,8 @@ def main() -> None:
         fail(f"GLB length mismatch: header={declared_length}, actual={len(data)}")
 
     json_length, json_type = struct.unpack_from("<I4s", data, 12)
-    if json_type != b"JSON":
-        fail("first GLB chunk must be JSON")
+    if json_type != b"JSON" or json_length % 4:
+        fail("first GLB chunk must be a 4-byte-aligned JSON chunk")
     json_start = 20
     json_end = json_start + json_length
     if json_end + 8 > len(data):
@@ -65,29 +72,48 @@ def main() -> None:
 
     bin_length, bin_type = struct.unpack_from("<I4s", data, json_end)
     bin_start = json_end + 8
-    if bin_type != b"BIN\0":
-        fail("second GLB chunk must be BIN")
+    if bin_type != b"BIN\0" or bin_length % 4:
+        fail("second GLB chunk must be a 4-byte-aligned BIN chunk")
     if bin_start + bin_length != len(data):
         fail("BIN chunk length does not match the end of the GLB")
     binary = data[bin_start:bin_start + bin_length]
 
     if not gltf.get("meshes") or not gltf.get("accessors") or not gltf.get("bufferViews"):
         fail("GLB must contain meshes, accessors and bufferViews")
-    if not gltf.get("buffers") or gltf["buffers"][0].get("byteLength", -1) > len(binary):
-        fail("GLB buffer declaration exceeds its BIN chunk")
+    if len(gltf.get("buffers", [])) != 1 or gltf["buffers"][0].get("byteLength") != len(binary):
+        fail("GLB must declare exactly one buffer matching the BIN chunk length")
 
     for i, view in enumerate(gltf["bufferViews"]):
         offset = view.get("byteOffset", 0)
         length = view.get("byteLength", -1)
+        if view.get("buffer") != 0 or not isinstance(offset, int) or not isinstance(length, int):
+            fail(f"bufferView {i} has invalid buffer, offset or length")
         if offset < 0 or length < 0 or offset + length > len(binary):
             fail(f"bufferView {i} is outside the BIN chunk")
+        if offset % 4:
+            fail(f"bufferView {i} byteOffset must be 4-byte aligned")
 
     for i, accessor in enumerate(gltf["accessors"]):
         view_index = accessor.get("bufferView")
-        if view_index is None or not 0 <= view_index < len(gltf["bufferViews"]):
+        if view_index is None or not isinstance(view_index, int) or not 0 <= view_index < len(gltf["bufferViews"]):
             fail(f"accessor {i} has no valid bufferView")
-        if accessor.get("count", 0) <= 0:
-            fail(f"accessor {i} has no elements")
+        count = accessor.get("count", 0)
+        component_type = accessor.get("componentType")
+        component_count = TYPE_COMPONENTS.get(accessor.get("type"))
+        component_size = COMPONENT_SIZES.get(component_type)
+        if not isinstance(count, int) or count <= 0 or component_size is None or component_count is None:
+            fail(f"accessor {i} has invalid count, componentType or type")
+        view = gltf["bufferViews"][view_index]
+        element_size = component_size * component_count
+        stride = view.get("byteStride", element_size)
+        accessor_offset = accessor.get("byteOffset", 0)
+        if not isinstance(stride, int) or stride < element_size or stride % component_size:
+            fail(f"accessor {i} has invalid byteStride")
+        if not isinstance(accessor_offset, int) or accessor_offset < 0:
+            fail(f"accessor {i} has invalid byteOffset")
+        required_bytes = accessor_offset + (count - 1) * stride + element_size
+        if required_bytes > view["byteLength"]:
+            fail(f"accessor {i} reads beyond its bufferView")
 
     triangle_count = 0
     primitive_count = 0
@@ -101,12 +127,14 @@ def main() -> None:
                 if semantic not in attributes:
                     fail(f"mesh primitive is missing {semantic}")
                 accessor_index = attributes[semantic]
-                if not 0 <= accessor_index < len(gltf["accessors"]):
+                if not isinstance(accessor_index, int) or not 0 <= accessor_index < len(gltf["accessors"]):
                     fail(f"mesh primitive has invalid {semantic} accessor")
             indices_index = primitive.get("indices")
-            if indices_index is None or not 0 <= indices_index < len(gltf["accessors"]):
+            if not isinstance(indices_index, int) or not 0 <= indices_index < len(gltf["accessors"]):
                 fail("mesh primitive must have a valid index accessor")
             indices = gltf["accessors"][indices_index]
+            if indices.get("type") != "SCALAR" or indices.get("componentType") not in (5121, 5123, 5125):
+                fail("triangle indices must use an unsigned scalar accessor")
             if indices.get("count", 0) % 3:
                 fail("triangle index count must be divisible by 3")
             vertex_count = gltf["accessors"][attributes["POSITION"]].get("count", 0)
@@ -123,6 +151,7 @@ def main() -> None:
     print("Forgotten Frontier asset structure: PASS")
     vertex_count = gltf["accessors"][0]["count"]
     print(f"  GLB: {len(data)} bytes; {vertex_count} vertices; {primitive_count} primitive(s); {triangle_count} triangle(s)")
+    print("  Buffer and accessor bounds: PASS")
     print("  Collision note: OpenGOAL extracts collision triangles from mesh primitives by default.")
     print("  OpenGOAL compilation and in-game loading are not tested here.")
 
