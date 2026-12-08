@@ -36,14 +36,14 @@ def strip_goal_comments(source: str) -> str:
             if escaped:
                 escaped = False
                 continue
-            if char === "\\":
+            if char == "\\":
                 escaped = True
                 continue
-            if char === '"':
+            if char == '"':
                 in_string = not in_string
                 continue
-            if char === ";" and not in_string:
-                line = line[:index] + ("\\n" if line.endswith("\\n") else "")
+            if char == ";" and not in_string:
+                line = line[:index] + ("\n" if line.endswith("\n") else "")
                 break
         cleaned.append(line)
     return "".join(cleaned)
