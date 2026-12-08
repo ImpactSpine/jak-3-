@@ -61,7 +61,7 @@ def bootstrap(destination: Path, check_only: bool = False) -> None:
         print("Read-only preflight passed. No Frontier files were staged.")
     else:
         print("Forgotten Frontier source staged into the separate mod-base checkout.")
-        print("Next: follow docs/FIRST_BOOT_JAK3.md in that checkout and compile with its OpenGOAL toolchain.")
+        print("Next: use docs/FIRST_BOOT_JAK3.md in the Forgotten Frontier source repository; after bootstrap, skip its manual copy/registration steps and continue at Build.")
     print("The user's vanilla Jak 3 installation and this repository were not modified.")
 
 
