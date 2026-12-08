@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the original, texture-free Forgotten Frontier terrain GLB."""
+"""Generate the original, texture-free Forgotten Frontier terrain and traversal blockout GLB."""
 from __future__ import annotations
 
 import argparse
@@ -9,19 +9,56 @@ import struct
 from pathlib import Path
 
 
+def terrain_height(x: float, z: float) -> float:
+    shelf = 7.5 / (1.0 + math.exp(-(x - 28.0) / 5.5))
+    ridge = 3.0 * math.exp(-((z + 38.0) / 17.0) ** 2) * math.exp(-((x + 28.0) / 42.0) ** 2)
+    western_mound = 2.2 * math.exp(-(((x + 48.0) / 18.0) ** 2 + ((z - 18.0) / 25.0) ** 2))
+    basin = -1.4 * math.exp(-(((x - 2.0) / 34.0) ** 2 + ((z + 5.0) / 30.0) ** 2))
+    undulation = 0.55 * math.sin(x / 13.0) * math.cos(z / 17.0) + 0.25 * math.sin((x + z) / 8.0)
+    pass_cut = 3.6 * math.exp(-((z - 8.0) / 13.0) ** 2) * math.exp(-((x - 29.0) / 13.0) ** 2)
+    return shelf + ridge + western_mound + basin + undulation - pass_cut
+
+
+def add_box(vertices, indices, colors, cx, cz, width, depth, top, height, color):
+    """Add a low-poly six-sided collision platform with flat-shaded face vertices."""
+    x0, x1 = cx - width / 2.0, cx + width / 2.0
+    z0, z1 = cz - depth / 2.0, cz + depth / 2.0
+    y0, y1 = top - height, top
+    corners = [
+        (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+        (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1),
+    ]
+    # Each face is wound outwards; vertices are duplicated for flat normals.
+    faces = [
+        (0, 3, 2, 1), (4, 5, 6, 7), (0, 4, 7, 3),
+        (1, 2, 6, 5), (0, 1, 5, 4), (3, 7, 6, 2),
+    ]
+    for face in faces:
+        base = len(vertices)
+        vertices.extend(corners[i] for i in face)
+        colors.extend([color + (1.0,)] * 4)
+        indices.extend((base, base + 1, base + 2, base, base + 2, base + 3))
+
+
 def build_glb() -> bytes:
     grid = 9
     coords = [-80.0 + i * 20.0 for i in range(grid)]
     vertices = []
+    colors = []
     for z in coords:
         for x in coords:
-            shelf = 7.5 / (1.0 + math.exp(-(x - 28.0) / 5.5))
-            ridge = 3.0 * math.exp(-((z + 38.0) / 17.0) ** 2) * math.exp(-((x + 28.0) / 42.0) ** 2)
-            western_mound = 2.2 * math.exp(-(((x + 48.0) / 18.0) ** 2 + ((z - 18.0) / 25.0) ** 2))
-            basin = -1.4 * math.exp(-(((x - 2.0) / 34.0) ** 2 + ((z + 5.0) / 30.0) ** 2))
-            undulation = 0.55 * math.sin(x / 13.0) * math.cos(z / 17.0) + 0.25 * math.sin((x + z) / 8.0)
-            pass_cut = 3.6 * math.exp(-((z - 8.0) / 13.0) ** 2) * math.exp(-((x - 29.0) / 13.0) ** 2)
-            vertices.append((x, shelf + ridge + western_mound + basin + undulation - pass_cut, z))
+            y = terrain_height(x, z)
+            vertices.append((x, y, z))
+            if y > 6.0:
+                base = (0.56, 0.52, 0.43)
+            elif y > 3.0:
+                base = (0.48, 0.46, 0.36)
+            elif y < 0.0:
+                base = (0.31, 0.38, 0.30)
+            else:
+                base = (0.39, 0.43, 0.32)
+            variation = 0.025 * math.sin(x * 0.17 + z * 0.11)
+            colors.append(tuple(max(0.0, min(1.0, value + variation)) for value in base) + (1.0,))
 
     indices = []
     for row in range(grid - 1):
@@ -29,6 +66,22 @@ def build_glb() -> bytes:
             a = row * grid + col
             b, c, d = a + 1, a + grid, a + grid + 1
             indices.extend((a, c, b, b, c, d))
+
+    # Broad, low-profile stepping platforms. Coordinates follow the approved
+    # primary route and optional western/northern high route in the blockout plan.
+    stone = (0.57, 0.49, 0.36)
+    platform_specs = [
+        # name, x, z, width, depth, height above terrain, slab thickness
+        ("west-rise-step-a", -48.0, 18.0, 12.0, 10.0, 1.0, 1.0),
+        ("west-rise-step-b", -35.0, 0.0, 11.0, 9.0, 1.1, 1.0),
+        ("north-ridge-ledge", -20.0, -42.0, 14.0, 10.0, 1.0, 1.0),
+        ("saddle-step", 30.0, 8.0, 12.0, 9.0, 1.0, 1.0),
+        ("shelf-landing", 49.0, -2.0, 14.0, 12.0, 1.0, 1.0),
+        ("eastern-overlook", 65.0, -16.0, 16.0, 12.0, 1.2, 1.2),
+    ]
+    for _name, x, z, width, depth, rise, thickness in platform_specs:
+        top = terrain_height(x, z) + rise
+        add_box(vertices, indices, colors, x, z, width, depth, top, thickness, stone)
 
     normals = [[0.0, 0.0, 0.0] for _ in vertices]
     for offset in range(0, len(indices), 3):
@@ -45,19 +98,6 @@ def build_glb() -> bytes:
     for normal in normals:
         length = math.sqrt(sum(component * component for component in normal)) or 1.0
         normal[:] = [component / length for component in normal]
-
-    colors = []
-    for x, y, z in vertices:
-        if y > 6.0:
-            base = (0.56, 0.52, 0.43)
-        elif y > 3.0:
-            base = (0.48, 0.46, 0.36)
-        elif y < 0.0:
-            base = (0.31, 0.38, 0.30)
-        else:
-            base = (0.39, 0.43, 0.32)
-        variation = 0.025 * math.sin(x * 0.17 + z * 0.11)
-        colors.append(tuple(max(0.0, min(1.0, value + variation)) for value in base) + (1.0,))
 
     binary = bytearray()
     views = []
@@ -78,11 +118,11 @@ def build_glb() -> bytes:
         binary.append(0)
 
     gltf = {
-        "asset": {"version": "2.0", "generator": "Forgotten Frontier original blockout generator"},
+        "asset": {"version": "2.0", "generator": "Forgotten Frontier original traversal blockout generator"},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
-        "nodes": [{"mesh": 0, "name": "Frontier_terrain_collision"}],
-        "meshes": [{"name": "Frontier_terrain", "primitives": [{
+        "nodes": [{"mesh": 0, "name": "Frontier_terrain_and_traversal_collision"}],
+        "meshes": [{"name": "Frontier_terrain_and_platforms", "primitives": [{
             "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
             "indices": 3, "mode": 4
         }]}],
@@ -101,7 +141,7 @@ def build_glb() -> bytes:
     json_chunk = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
     json_chunk += b" " * ((4 - len(json_chunk) % 4) % 4)
     json_block = struct.pack("<I4s", len(json_chunk), b"JSON") + json_chunk
-    bin_block = struct.pack("<I4s", len(binary), b"BIN\0") + binary
+    bin_block = struct.pack("<I4s", len(binary), b"BIN\\0") + binary
     total_length = 12 + len(json_block) + len(bin_block)
     return struct.pack("<4sII", b"glTF", 2, total_length) + json_block + bin_block
 
@@ -114,7 +154,9 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     data = build_glb()
     args.output.write_bytes(data)
-    print(f"Wrote {args.output} ({len(data)} bytes; 81 vertices; 128 triangles)")
+    print(f"Wrote {args.output} ({len(data)} bytes; 225 vertices; 200 triangles)")
+    print("Includes six traversal platforms on the primary and optional routes.")
+    print("Run validate_level_assets.py next; OpenGOAL compilation and in-game collision still require a local test.")
 
 
 if __name__ == "__main__":
