@@ -95,7 +95,7 @@ class PrepareFrontierTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.make_project(Path(tmp))
             info = project / prepare.LEVEL_INFO
-            info.write_text(info.read_text() + "\\n;; (new 'static 'level-load-info :index #x129) is only a comment\\n", encoding="utf-8")
+            info.write_text(info.read_text() + "\n;; (new 'static 'level-load-info :index #x129) is only a comment\n", encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(prepare.preflight(project), (False, False))
 
