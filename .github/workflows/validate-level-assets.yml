@@ -29,3 +29,5 @@ jobs:
         run: python tools/validate_level_assets.py
       - name: Validate Forgotten Frontier story data
         run: python tools/validate_frontier_story.py
+      - name: Validate Launcher catalog draft and release gate
+        run: python tools/validate_launcher_catalog.py
