@@ -49,6 +49,23 @@ def strip_goal_comments(source: str) -> str:
     return "".join(cleaned)
 
 
+def replace_active_anchor(source: str, anchor: str, insertion: str) -> str:
+    """Insert after exactly one active anchor, never an occurrence in a comment."""
+    lines = source.splitlines(keepends=True)
+    matches = []
+    for line_index, line in enumerate(lines):
+        active_line = strip_goal_comments(line)
+        position = active_line.find(anchor)
+        if position >= 0:
+            matches.append((line_index, position))
+    if len(matches) != 1:
+        raise SystemExit(f"Expected exactly one active anchor {anchor!r}; found {len(matches)}")
+    line_index, position = matches[0]
+    line = lines[line_index]
+    lines[line_index] = line[:position] + line[position:].replace(anchor, anchor + insertion, 1)
+    return "".join(lines)
+
+
 def validate_project_assets() -> None:
     descriptor = SOURCE_ASSETS / "frontier.jsonc"
     dgo = SOURCE_ASSETS / "frontier.gd"
@@ -151,7 +168,7 @@ def patch_game_gp(project: Path) -> None:
         return
     backup(path)
     insertion = f"\n\n;; Forgotten Frontier custom level\n{BUILD_LINE}\n{DGO_LINE}"
-    path.write_text(text.replace(GAME_ANCHOR, GAME_ANCHOR + insertion, 1), encoding="utf-8")
+    path.write_text(replace_active_anchor(text, GAME_ANCHOR, insertion), encoding="utf-8")
     print(f"Patched: {path}")
 
 
@@ -163,7 +180,7 @@ def patch_level_info(project: Path) -> None:
         return
     snippet = (ROOT / "patches/level-info-frontier.gc.txt").read_text(encoding="utf-8")
     backup(path)
-    path.write_text(text.replace(LEVEL_ANCHOR, LEVEL_ANCHOR + "\n\n" + snippet, 1), encoding="utf-8")
+    path.write_text(replace_active_anchor(text, LEVEL_ANCHOR, "\n\n" + snippet), encoding="utf-8")
     print(f"Patched: {path}")
 
 
