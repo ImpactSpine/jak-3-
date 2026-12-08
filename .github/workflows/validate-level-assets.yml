@@ -28,4 +28,4 @@ jobs:
       - name: Validate generated level JSONC and GLB structure
         run: python tools/validate_level_assets.py
       - name: Validate Forgotten Frontier story data
-        run: python tools/validate_frontier_story.py tools/validate_frontier_story.py tests/test_frontier_story.py
+        run: python tools/validate_frontier_story.py
