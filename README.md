@@ -25,6 +25,7 @@ See:
 - [First boot and local build](docs/FIRST_BOOT_JAK3.md)
 - [OpenGOAL builder audit](docs/OPEN_GOAL_BUILDER_AUDIT.md)
 - [Launcher packaging plan](docs/OPEN_GOAL_MOD_LAUNCHER_PACKAGING.md)
+- [Launcher catalog draft](mod-source/README.md)
 
 The helper supports a read-only preflight:
 
@@ -36,7 +37,7 @@ The user does not need to run this now. The helper is a development aid, not the
 
 ## OpenGOAL Launcher distribution
 
-The intended delivery is a separate Jak 3 mod installed from the Launcher's **Settings → Mods** source list, then selected under **Jak 3 → Features → Mods**. The official Launcher expects a public JSON mod-source catalog and downloadable platform release archives. A catalog entry without a published, valid release archive is not an installable mod.
+The intended delivery is a separate Jak 3 mod installed from the Launcher's **Settings → Mods** source list, then selected under **Jak 3 → Features → Mods**. The official Launcher expects a public JSON mod-source catalog and downloadable platform release archives. The draft catalog is in `mod-source/index.json`; it deliberately has no `externalLink` and no release yet, so it is not installable and must not be added to Launcher until the archive exists. An `externalLink` entry opens a browser tab rather than the native mod page.
 
 The final mod archive must be built and tested against the OpenGOAL mod-base layout and must not contain retail ISO files, extracted proprietary game data, or other copyrighted game assets. The Launcher uses the user's own vanilla installation/ISO as the source for game data.
 
