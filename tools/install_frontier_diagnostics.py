@@ -51,7 +51,7 @@ def patch_build_level(source: str) -> str:
         source,
         signature,
         signature
-        "  try {\n"
+        + "  try {\n"
         '    frontier_build_diagnostics::Scope build_scope("run_build_level");\n'
         '    frontier_build_diagnostics::checkpoint("run_build_level: entered");\n',
         "run_build_level entry",
