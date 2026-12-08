@@ -66,6 +66,29 @@ class PrepareFrontierTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(prepare.preflight(project), (False, False))
 
+    def test_patching_uses_active_anchors_not_comment_examples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.make_project(Path(tmp))
+            game = project / prepare.GAME_GP
+            info = project / prepare.LEVEL_INFO
+            game.write_text(
+                "; " + prepare.GAME_ANCHOR + "\n" + game.read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            info.write_text(
+                "; " + prepare.LEVEL_ANCHOR.replace("\n", " ") + "\n"
+                + info.read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            prepare.patch_game_gp(project)
+            prepare.patch_level_info(project)
+            game_text = game.read_text(encoding="utf-8")
+            info_text = info.read_text(encoding="utf-8")
+            self.assertEqual(game_text.count(prepare.BUILD_LINE), 1)
+            self.assertGreater(game_text.index(prepare.BUILD_LINE), game_text.index(prepare.GAME_ANCHOR, game_text.index(prepare.GAME_ANCHOR) + 1))
+            self.assertEqual(info_text.count("(define frontier"), 1)
+            self.assertGreater(info_text.index("(define frontier"), info_text.index(prepare.LEVEL_ANCHOR))
+
     def test_preflight_passes_without_modifying_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.make_project(Path(tmp))
