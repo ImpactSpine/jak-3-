@@ -35,3 +35,16 @@ The project repository is public, and active development is isolated on `feature
 ## Security and licensing
 
 The Launcher warns that third-party mods can execute unverified code. Only publish code and assets that the project owner intends to distribute. Never commit retail ISOs, extracted game archives, copyrighted audio banks, or proprietary executable assets.
+
+
+## Why clicking the current entry opens Chrome (Launcher source audit, 2026-12-08)
+
+The official Launcher's current source distinguishes two different card types:
+
+- A normal installable mod card navigates internally to `/:game_name/mods/:source_name/:mod_name`. It is populated from a compatible version entry with a platform archive URL.
+- An external mod card is rendered as an HTML link with `target="_blank"` and `href=externalLink`; clicking it intentionally opens the system browser. The Launcher classifies a mod as external whenever `externalLink` is non-null.
+- A mod without an external link and without a compatible release is not listed as an available installable mod. It cannot provide a working Install/Play page.
+
+Therefore, merely changing the GitHub URL or adding a title/description is insufficient. The correct fix is to publish a real Jak 3-compatible archive, put its HTTPS release URL in a `versions` entry, and omit `externalLink`. The Launcher then uses its native mod page and its built-in Install/Play, Versions and Advanced controls.
+
+A draft catalog now lives at `mod-source/index.json`. It has no `externalLink` and intentionally has an empty `versions` array. It is not yet a live source and must not be added to Launcher: without a real package it would not be installable. `tools/validate_launcher_catalog.py` validates the draft and provides a stricter `--release` gate that fails until a real Windows archive URL is supplied. This prevents accidentally publishing another browser-only card or a fake download.
