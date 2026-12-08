@@ -85,3 +85,11 @@ Use this project as a player-experience and feature-scope reference, and use the
 ### Evidence limits
 
 The public source tree is not sufficient to reverse-engineer the implementation. For a true source-level comparison, the creator would need to publish or provide the source/project tree or explicit permission and a distributable development package. A compiled release ZIP is not equivalent to source code.
+
+## Pinned bootstrap path (2026-12-08)
+
+The actual base repository is `whozghiar/jak-project`, branch `master-dev`, pinned for this bootstrap at commit `693a6e9a6808d9585e71016584f691b73401f0b3`. Its current tree contains the Jak 3 GOAL sources, custom-level test-zone example, CMake build system, task definitions and release workflow. The related `whozghiar/jak3-multiplayer` repository is a mod derived from that base, not the clean base itself.
+
+Added `tools/bootstrap_frontier_mod_base.py` to clone that exact revision into a new destination and invoke the existing guarded staging helper. It refuses to overwrite an existing destination, verifies the resulting commit SHA, and does not initialize the optional modding-knowledge submodule. This keeps the large upstream source tree outside this focused project repository.
+
+The upstream release workflow is owner-only and belongs to the upstream repository. It must not be assumed runnable from this project. A release must be built and published from an ImpactSpine-owned mod repository/workflow after local compilation and cold-boot validation. The bootstrap script is only the first source-integration step; it does not create a distributable Launcher package.
