@@ -43,6 +43,29 @@ class PrepareFrontierTests(unittest.TestCase):
         )
         return project
 
+    def test_comment_only_registrations_and_anchors_are_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.make_project(Path(tmp))
+            game = project / prepare.GAME_GP
+            info = project / prepare.LEVEL_INFO
+            game.write_text(
+                game.read_text(encoding="utf-8")
+                + "\\n; " + prepare.GAME_ANCHOR
+                + "\\n; " + prepare.BUILD_LINE
+                + "\\n",
+                encoding="utf-8",
+            )
+            info.write_text(
+                info.read_text(encoding="utf-8")
+                + "\\n; (define frontier ; not active"
+                + "\\n; (cons! *level-load-list* 'frontier)"
+                + "\\n; :index #x129"
+                + "\\n",
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(prepare.preflight(project), (False, False))
+
     def test_preflight_passes_without_modifying_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.make_project(Path(tmp))
