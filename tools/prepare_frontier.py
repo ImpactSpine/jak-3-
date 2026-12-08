@@ -109,21 +109,22 @@ def preflight(project: Path) -> tuple[bool, bool]:
                 raise SystemExit(f"Refusing to overwrite or mix different existing assets: {dst}")
 
     game_text = game_path.read_text(encoding="utf-8")
-    has_build = BUILD_LINE in game_text
-    has_dgo = DGO_LINE in game_text
+    active_game_text = strip_goal_comments(game_text)
+    has_build = BUILD_LINE in active_game_text
+    has_dgo = DGO_LINE in active_game_text
     if has_build != has_dgo:
         raise SystemExit("game.gp contains a partial Frontier registration; inspect it manually")
-    if not has_build and game_text.count(GAME_ANCHOR) != 1:
+    if not has_build and active_game_text.count(GAME_ANCHOR) != 1:
         raise SystemExit("Could not find exactly one Jak 3 test-zone DGO anchor in game.gp")
 
     info_text = info_path.read_text(encoding="utf-8")
-    has_definition = "(define frontier" in info_text
-    has_registration = "(cons! *level-load-list* 'frontier)" in info_text
+    active_info_text = strip_goal_comments(info_text)
+    has_definition = "(define frontier" in active_info_text
+    has_registration = "(cons! *level-load-list* 'frontier)" in active_info_text
     if has_definition != has_registration:
         raise SystemExit("level-info.gc contains a partial Frontier definition/registration; inspect it manually")
     if not has_definition:
-        # Ignore full-line GOAL comments so notes cannot reserve a real level index.
-        active_info_text = strip_goal_comments(info_text)
+        # Ignore GOAL comments and quoted strings so notes cannot reserve a real index.
         if re.search(r":index\s+#x129\b", active_info_text):
             raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
         if info_text.count(LEVEL_ANCHOR) != 1:
@@ -156,7 +157,7 @@ def patch_game_gp(project: Path) -> None:
 def patch_level_info(project: Path) -> None:
     path = project / LEVEL_INFO
     text = path.read_text(encoding="utf-8")
-    if "(define frontier" in text:
+    if "(define frontier" in strip_goal_comments(text):
         print("level-info.gc already contains the complete Frontier definition and registration")
         return
     snippet = (ROOT / "patches/level-info-frontier.gc.txt").read_text(encoding="utf-8")
