@@ -85,26 +85,14 @@ Keep development on `feature/forgotten-frontier`. Do not change `main`, overwrit
 
 ## Jak 3 mod-base compatibility audit (2026-12-08)
 
-Two public community repositories were inspected before choosing a packaging base:
-
-- `OpenGOAL-Mods/OG-Mod-Base` README describes the template's maintained content paths as `/goal_src`, `/custom_assets/jak1/`, and binaries under `/out/build/Release/`. Its current README's custom-navmesh example is Jak 1-focused. Its root does not expose a populated `data/` project tree.
-- `OpenGOAL-Unofficial-Mods/ng-` README also describes the base as Jak 1-focused. Its tracked layout contains `data/game/assets/jak1/`, `data/goal_src`, and the Windows binaries `goalc.exe`, `gk.exe`, and `extractor.exe`.
-
-Neither repository is currently verified as a Jak 3-ready mod base. It would be unsafe to transplant the existing Jak 3 custom-level project into either template and claim Launcher compatibility.
-
-### Decision
-
-Do not fork either Jak 1 template as if it were a Jak 3 base. First identify a current, redistributable Jak 3 mod-base or construct a Jak 3-specific packaging branch from a matching OpenGOAL Jak 3 source/toolchain revision, then verify the Launcher archive contract.
-
-The Launcher catalog schema supports a normal mod entry with artwork, version metadata, platform archive URLs, and `externalLink: null`. A catalog entry with `versions: []` plus a non-null `externalLink` is explicitly an external listing and opens the external website. The official FAQ states that selecting an available mod installs its latest version; after installation, selecting it opens the dedicated mod page.
-
-For that reason, the current catalog entry intentionally remains an external development listing until a real release archive is built. Removing `externalLink` while leaving no version would not produce a truthful installable release and is not being used as a cosmetic workaround.
+An initial audit examined two Jak 1-oriented templates and concluded they were not suitable as a direct Jak 3 base. That conclusion was incomplete: a subsequent search found a working Jak 3-specific mod repository, `whozghiar/jak3-multiplayer`, whose README explicitly says it was created from a Jak 3 modding fork of `jak-project`. Its root `index.json`, release assets and owner-restricted release workflow provide a much closer reference for our target. See `docs/JAK3_MOD_BASE_MIGRATION.md` for the corrected migration plan.
 
 ### Evidence inspected
 
-- `OpenGOAL-Mods/OG-Mod-Base` README and `AGENTS.md`.
-- `OpenGOAL-Unofficial-Mods/ng-` README and root/data directory listings.
+- `OpenGOAL-Mods/OG-Mod-Base` README and `AGENTS.md` (Jak 1-oriented example).
+- `OpenGOAL-Unofficial-Mods/ng-` README and root/data directory listings (Jak 1-oriented example).
+- `whozghiar/jak3-multiplayer` README, root `index.json`, Jak 3 source tree, and `.github/workflows/release.yml`.
 - `open-goal/launcher` `fixtures/mock-mods.json`.
 - Official OpenGOAL FAQ mod-source and installation flow: https://opengoal.dev/docs/faq/
 
-This audit is a repository/schema inspection only. No package archive or in-game build has been produced.
+This is repository/schema inspection only. No Forgotten Frontier package archive or in-game build has been produced.
