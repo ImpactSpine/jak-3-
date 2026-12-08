@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import struct
 from pathlib import Path
 
@@ -12,6 +13,7 @@ JSONC = LEVEL / "frontier.jsonc"
 COMPONENT_SIZES = {5121: 1, 5123: 2, 5125: 4, 5126: 4}
 TYPE_COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4,
                    "MAT2": 4, "MAT3": 9, "MAT4": 16}
+COMPONENT_FORMATS = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}
 
 
 def fail(message: str) -> None:
@@ -111,6 +113,10 @@ def main() -> None:
             fail(f"accessor {i} has invalid byteStride")
         if not isinstance(accessor_offset, int) or accessor_offset < 0:
             fail(f"accessor {i} has invalid byteOffset")
+        if (view["byteOffset"] + accessor_offset) % component_size:
+            fail(f"accessor {i} is not aligned to its component size")
+        if "byteStride" in view and (stride > 252 or stride % 4):
+            fail(f"accessor {i} uses an invalid glTF byteStride")
         required_bytes = accessor_offset + (count - 1) * stride + element_size
         if required_bytes > view["byteLength"]:
             fail(f"accessor {i} reads beyond its bufferView")
@@ -141,8 +147,43 @@ def main() -> None:
             for semantic in ("NORMAL", "COLOR_0"):
                 if gltf["accessors"][attributes[semantic]].get("count") != vertex_count:
                     fail(f"{semantic} accessor count must match POSITION")
-            if indices.get("max", [0])[0] >= vertex_count:
-                fail("index accessor references a vertex outside POSITION")
+            # Read the actual binary index stream instead of trusting accessor min/max metadata.
+            index_view = gltf["bufferViews"][indices["bufferView"]]
+            index_size = COMPONENT_SIZES[indices["componentType"]]
+            index_stride = index_view.get("byteStride", index_size)
+            index_start = index_view.get("byteOffset", 0) + indices.get("byteOffset", 0)
+            index_format = "<" + COMPONENT_FORMATS[indices["componentType"]]
+            max_index = -1
+            for item in range(indices["count"]):
+                value = struct.unpack_from(index_format, binary, index_start + item * index_stride)[0]
+                if value >= vertex_count:
+                    fail(f"mesh index {item} references vertex {value}, outside POSITION")
+                max_index = max(max_index, value)
+            if indices.get("max", [max_index])[0] != max_index:
+                fail("index accessor max metadata does not match its binary data")
+
+            # Jak's level geometry depends on usable finite positions, normals and colors.
+            for semantic, expected_type in (("POSITION", "VEC3"), ("NORMAL", "VEC3")):
+                accessor = gltf["accessors"][attributes[semantic]]
+                if accessor.get("componentType") != 5126 or accessor.get("type") != expected_type:
+                    fail(f"{semantic} must use a float {expected_type} accessor")
+                view = gltf["bufferViews"][accessor["bufferView"]]
+                stride = view.get("byteStride", 12)
+                start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+                for item in range(vertex_count):
+                    values = struct.unpack_from("<3f", binary, start + item * stride)
+                    if not all(math.isfinite(value) for value in values):
+                        fail(f"{semantic} contains a non-finite value at vertex {item}")
+            color_accessor = gltf["accessors"][attributes["COLOR_0"]]
+            if color_accessor.get("componentType") != 5126 or color_accessor.get("type") != "VEC4":
+                fail("COLOR_0 must use a float VEC4 accessor")
+            color_view = gltf["bufferViews"][color_accessor["bufferView"]]
+            color_stride = color_view.get("byteStride", 16)
+            color_start = color_view.get("byteOffset", 0) + color_accessor.get("byteOffset", 0)
+            for item in range(vertex_count):
+                rgba = struct.unpack_from("<4f", binary, color_start + item * color_stride)
+                if not all(math.isfinite(value) and 0.0 <= value <= 1.0 for value in rgba):
+                    fail(f"COLOR_0 contains an invalid color at vertex {item}")
             triangle_count += indices["count"] // 3
 
     if primitive_count == 0 or triangle_count == 0:
@@ -152,6 +193,7 @@ def main() -> None:
     vertex_count = gltf["accessors"][0]["count"]
     print(f"  GLB: {len(data)} bytes; {vertex_count} vertices; {primitive_count} primitive(s); {triangle_count} triangle(s)")
     print("  Buffer and accessor bounds: PASS")
+    print("  Binary indices and finite vertex attributes: PASS")
     print("  Collision note: OpenGOAL extracts collision triangles from mesh primitives by default.")
     print("  OpenGOAL compilation and in-game loading are not tested here.")
 
