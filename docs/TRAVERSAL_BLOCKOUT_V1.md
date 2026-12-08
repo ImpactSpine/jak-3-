@@ -13,11 +13,11 @@ The generator keeps the 9×9 terrain grid and adds six broad, low-profile stone 
 | West rise step A | (-48, 18) | Optional western ascent |
 | West rise step B | (-35, 0) | Optional western ascent |
 | North ridge ledge | (-20, -42) | Optional high route |
-| Saddle step | (30, 8) | Primary route |
-| Shelf landing | (49, -2) | Primary route |
+| Saddle step | (22, 8) | Primary route |
+| Shelf landing | (60, -2) | Primary route |
 | Eastern overlook | (65, -16) | Destination landing |
 
-The slabs use original vertex colors and generated flat face normals. Their underside is now placed at or above the highest terrain sample beneath each slab, avoiding obvious terrain intersections on sloped ground. No retail models, textures, or other extracted game assets are used.
+The slabs use original vertex colors and generated flat face normals. Their underside is now placed at or above the highest terrain sample beneath each slab, avoiding obvious terrain intersections on sloped ground. The saddle step was shifted west into the lower pass, and the shelf landing was moved east onto the flatter upper shelf. No retail models, textures, or other extracted game assets are used.
 
 ## Regeneration
 
