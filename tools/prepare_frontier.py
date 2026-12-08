@@ -51,19 +51,33 @@ def strip_goal_comments(source: str) -> str:
 
 def replace_active_anchor(source: str, anchor: str, insertion: str) -> str:
     """Insert after exactly one active anchor, never an occurrence in a comment."""
-    lines = source.splitlines(keepends=True)
-    matches = []
-    for line_index, line in enumerate(lines):
-        active_line = strip_goal_comments(line)
-        position = active_line.find(anchor)
-        if position >= 0:
-            matches.append((line_index, position))
-    if len(matches) != 1:
-        raise SystemExit(f"Expected exactly one active anchor {anchor!r}; found {len(matches)}")
-    line_index, position = matches[0]
-    line = lines[line_index]
-    lines[line_index] = line[:position] + line[position:].replace(anchor, anchor + insertion, 1)
-    return "".join(lines)
+    masked = list(source)
+    offset = 0
+    for line in source.splitlines(keepends=True):
+        in_string = False
+        escaped = False
+        for index, char in enumerate(line):
+            if escaped:
+                escaped = False
+                continue
+            if in_string and char == "\\":
+                escaped = True
+                continue
+            if char == '"':
+                in_string = not in_string
+                continue
+            if char == ";" and not in_string:
+                for mask_index in range(offset + index, offset + len(line)):
+                    if masked[mask_index] not in "\r\n":
+                        masked[mask_index] = " "
+                break
+        offset += len(line)
+    active_source = "".join(masked)
+    positions = [match.start() for match in re.finditer(re.escape(anchor), active_source)]
+    if len(positions) != 1:
+        raise SystemExit(f"Expected exactly one active anchor {anchor!r}; found {len(positions)}")
+    position = positions[0]
+    return source[:position] + anchor + insertion + source[position + len(anchor):]
 
 
 def validate_project_assets() -> None:
