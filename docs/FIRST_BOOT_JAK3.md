@@ -2,6 +2,25 @@
 
 This is the current manual integration procedure for the first runtime test. It copies only original project files from this repository and asks you to edit two GOAL source files. It does not modify or redistribute retail game data.
 
+
+## 0. Create a separate Jak 3 mod-base checkout
+
+From the root of the Forgotten Frontier repository, run:
+
+```bash
+python tools/bootstrap_frontier_mod_base.py ../forgotten-frontier-mod-base
+```
+
+This clones the pinned Jak 3 modding base into a new sibling directory and stages the original Frontier assets plus the guarded `game.gp` and `level-info.gc` registrations. It refuses to overwrite an existing destination. The source project and vanilla game installation are not changed.
+
+For a read-only preflight after cloning, use:
+
+```bash
+python tools/prepare_frontier.py ../forgotten-frontier-mod-base --check
+```
+
+Then continue with the steps below from the new mod-base checkout. The bootstrap does not compile the project or create a Launcher archive.
+
 ## 1. Start from the matching OpenGOAL Jak 3 source tree
 
 Use a working `jak-project` checkout that matches the OpenGOAL Launcher/toolchain version you use. Make a backup or separate git branch before editing.
