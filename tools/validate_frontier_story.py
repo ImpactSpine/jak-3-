@@ -63,7 +63,7 @@ def validate_story(data: dict) -> list[str]:
         if beat.get("runtime_status") != "design_only":
             errors.append(f"{prefix}.runtime_status must be design_only")
 
-    if orders and sorted(orders) != list(orders):
+    ordered_values = [beat.get("order") for beat in beats if isinstance(beat, dict) and isinstance(beat.get("order"), int)]\n    if ordered_values != sorted(ordered_values):
         errors.append("beats must be ordered by ascending order")
     return errors
 
