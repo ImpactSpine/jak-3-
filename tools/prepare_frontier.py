@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import filecmp
+import json
 import shutil
 from pathlib import Path
 
@@ -13,7 +14,8 @@ GAME_GP = Path("goal_src/jak3/game.gp")
 LEVEL_INFO = Path("goal_src/jak3/engine/level/level-info.gc")
 GAME_ANCHOR = '(custom-level-cgo "TSZ.DGO" "test-zone/testzone.gd")'
 LEVEL_ANCHOR = "(#when PC_PORT\n  (cons! *level-load-list* 'test-zone)\n  )"
-GAME_INSERT = '\n\n;; Forgotten Frontier custom level\n(build-custom-level "frontier")\n(custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")'
+BUILD_LINE = '(build-custom-level "frontier")'
+DGO_LINE = '(custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")'
 
 
 def backup(path: Path) -> None:
@@ -23,14 +25,76 @@ def backup(path: Path) -> None:
         print(f"Backup: {backup_path}")
 
 
+def validate_project_assets() -> None:
+    descriptor = SOURCE_ASSETS / "frontier.jsonc"
+    dgo = SOURCE_ASSETS / "frontier.gd"
+    mesh = SOURCE_ASSETS / "frontier.glb"
+    for path in (descriptor, dgo, mesh):
+        if not path.is_file():
+            raise SystemExit(f"Missing required Forgotten Frontier asset: {path}")
+    try:
+        data = json.loads(descriptor.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise SystemExit(f"frontier.jsonc must be strict JSON (comments are not currently used): {exc}")
+    expected = {
+        "long_name": "frontier",
+        "iso_name": "FRONTIER",
+        "nickname": "ffr",
+        "gltf_file": "custom_assets/jak3/levels/frontier/frontier.glb",
+    }
+    for key, value in expected.items():
+        if data.get(key) != value:
+            raise SystemExit(f"Unexpected {key} in frontier.jsonc: expected {value!r}, got {data.get(key)!r}")
+    if len(data["long_name"]) > 10 or len(data["iso_name"]) > 8 or len(data["nickname"]) != 3:
+        raise SystemExit("Level identifiers violate OpenGOAL naming limits")
+    if not isinstance(data.get("actors"), list) or not isinstance(data.get("actor_groups"), list):
+        raise SystemExit("frontier.jsonc must define actors and actor_groups as arrays")
+    if data["actors"] or data["actor_groups"]:
+        raise SystemExit("This staging helper is only approved for the current actor-free prototype")
+
+
+def preflight(project: Path) -> tuple[bool, bool]:
+    """Check every source and destination before making any filesystem changes."""
+    game_path = project / GAME_GP
+    info_path = project / LEVEL_INFO
+    if not game_path.is_file() or not info_path.is_file():
+        raise SystemExit(f"Not a Jak 3 jak-project checkout: {project}")
+    validate_project_assets()
+
+    destination = project / "custom_assets/jak3/levels/frontier"
+    if destination.exists():
+        if not destination.is_dir():
+            raise SystemExit(f"Asset destination exists but is not a directory: {destination}")
+        for src in SOURCE_ASSETS.iterdir():
+            dst = destination / src.name
+            if not src.is_file() or not dst.is_file() or not filecmp.cmp(src, dst, shallow=False):
+                raise SystemExit(f"Refusing to overwrite or mix different existing assets: {dst}")
+
+    game_text = game_path.read_text(encoding="utf-8")
+    has_build = BUILD_LINE in game_text
+    has_dgo = DGO_LINE in game_text
+    if has_build != has_dgo:
+        raise SystemExit("game.gp contains a partial Frontier registration; inspect it manually")
+    if not has_build and game_text.count(GAME_ANCHOR) != 1:
+        raise SystemExit("Could not find exactly one Jak 3 test-zone DGO anchor in game.gp")
+
+    info_text = info_path.read_text(encoding="utf-8")
+    has_definition = "(define frontier" in info_text
+    has_registration = "(cons! *level-load-list* 'frontier)" in info_text
+    if has_definition != has_registration:
+        raise SystemExit("level-info.gc contains a partial Frontier definition/registration; inspect it manually")
+    if not has_definition:
+        if "#x129" in info_text:
+            raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
+        if info_text.count(LEVEL_ANCHOR) != 1:
+            raise SystemExit("Could not find exactly one test-zone PC_PORT registration in level-info.gc")
+    return has_build, has_definition
+
+
 def copy_assets(project: Path) -> None:
     destination = project / "custom_assets/jak3/levels/frontier"
     if destination.exists():
-        same = all((destination / p.name).is_file() and filecmp.cmp(p, destination / p.name, shallow=False)
-                   for p in SOURCE_ASSETS.iterdir() if p.is_file())
-        if not same:
-            raise SystemExit(f"Refusing to overwrite different existing assets: {destination}")
-        print(f"Assets already staged: {destination}")
+        print(f"Assets already staged and identical: {destination}")
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(SOURCE_ASSETS, destination)
@@ -40,15 +104,12 @@ def copy_assets(project: Path) -> None:
 def patch_game_gp(project: Path) -> None:
     path = project / GAME_GP
     text = path.read_text(encoding="utf-8")
-    if '(build-custom-level "frontier")' in text or '(custom-level-cgo "FRONTIER.DGO"' in text:
-        if '(build-custom-level "frontier")' in text and '(custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")' in text:
-            print("game.gp already contains the complete Frontier registration")
-            return
-        raise SystemExit("game.gp contains a partial Frontier registration; inspect it manually")
-    if text.count(GAME_ANCHOR) != 1:
-        raise SystemExit("Could not find exactly one Jak 3 test-zone DGO anchor in game.gp")
+    if BUILD_LINE in text and DGO_LINE in text:
+        print("game.gp already contains the complete Frontier registration")
+        return
     backup(path)
-    path.write_text(text.replace(GAME_ANCHOR, GAME_ANCHOR + GAME_INSERT, 1), encoding="utf-8")
+    insertion = f"\n\n;; Forgotten Frontier custom level\n{BUILD_LINE}\n{DGO_LINE}"
+    path.write_text(text.replace(GAME_ANCHOR, GAME_ANCHOR + insertion, 1), encoding="utf-8")
     print(f"Patched: {path}")
 
 
@@ -56,12 +117,8 @@ def patch_level_info(project: Path) -> None:
     path = project / LEVEL_INFO
     text = path.read_text(encoding="utf-8")
     if "(define frontier" in text:
-        print("level-info.gc already contains a Frontier definition")
+        print("level-info.gc already contains the complete Frontier definition and registration")
         return
-    if "#x129" in text:
-        raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
-    if text.count(LEVEL_ANCHOR) != 1:
-        raise SystemExit("Could not find exactly one test-zone PC_PORT registration in level-info.gc")
     snippet = (ROOT / "patches/level-info-frontier.gc.txt").read_text(encoding="utf-8")
     backup(path)
     path.write_text(text.replace(LEVEL_ANCHOR, LEVEL_ANCHOR + "\n\n" + snippet, 1), encoding="utf-8")
@@ -71,15 +128,26 @@ def patch_level_info(project: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("jak_project", type=Path, help="Path to the OpenGOAL jak-project checkout")
+    parser.add_argument("--check", action="store_true", help="Run all preflight checks without copying or editing files")
     args = parser.parse_args()
     project = args.jak_project.expanduser().resolve()
-    if not (project / GAME_GP).is_file() or not (project / LEVEL_INFO).is_file():
-        raise SystemExit(f"Not a Jak 3 jak-project checkout: {project}")
-    if not SOURCE_ASSETS.is_dir():
-        raise SystemExit(f"Missing project assets: {SOURCE_ASSETS}")
+
+    # Preflight is deliberately completed before the first copy, backup, or edit.
+    has_build, has_definition = preflight(project)
+    if args.check:
+        print("Preflight passed. No files were changed.")
+        return
+
     copy_assets(project)
-    patch_game_gp(project)
-    patch_level_info(project)
+    if not has_build:
+        patch_game_gp(project)
+    else:
+        print("game.gp registration already present")
+    if not has_definition:
+        patch_level_info(project)
+    else:
+        print("level-info.gc registration already present")
+
     print("\nForgotten Frontier source integration staged.")
     print("Next: launch goalc for Jak 3 and run (mi). Then start gk in debug mode and choose Game > Continue > frontier-start.")
     print("This script does not compile or launch the game.")
