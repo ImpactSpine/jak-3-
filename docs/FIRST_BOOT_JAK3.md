@@ -19,7 +19,7 @@ For a read-only preflight after cloning, use:
 python tools/prepare_frontier.py ../forgotten-frontier-mod-base --check
 ```
 
-Then continue with the steps below from the new mod-base checkout. The bootstrap does not compile the project or create a Launcher archive.
+Then use the remaining sections of this guide from the source repository. Because bootstrap has already copied the level and applied both registrations, skip the manual copy and registration instructions in sections 1–3 and continue at **Build**. The bootstrap does not compile the project or create a Launcher archive.
 
 ## 1. Start from the matching OpenGOAL Jak 3 source tree
 
