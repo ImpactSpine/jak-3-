@@ -61,3 +61,10 @@ The project is not yet compiled, playable, or installable. GitHub Actions valida
 - The current repository is not yet a complete mod-base distribution and has no installable release archive. No placeholder installable version has been published.
 - The detailed archive layout, release requirements and clean-install acceptance gates are documented in `docs/OPEN_GOAL_MOD_LAUNCHER_PACKAGING.md`.
 - Remaining blocker: first compile and runtime verification of `frontier.go` and `FRONTIER.DGO`, followed by integration into a pinned Jak 3-compatible mod base.
+
+## Corrected Launcher packaging reference (2026-12-08)
+- Found and inspected `whozghiar/jak3-multiplayer`, a full Jak 3 OpenGOAL mod repository with a working Launcher catalog, Windows/Linux release bundles and a release workflow. This corrects the earlier incomplete conclusion that no Jak 3 mod-base reference had been found.
+- Its release workflow builds the runtime/compiler/extractor and packages GOAL source, decompiler config, game assets, renderer shaders and custom assets into standalone platform archives; the user's own ISO remains the source of retail game data.
+- Its release workflow is manually dispatched and owner-restricted. We must not assume we can trigger it from this repository or copy its binaries/assets.
+- The current Forgotten Frontier repository remains a small prototype, not a full Jak 3 mod fork. The detailed integration plan is in `docs/JAK3_MOD_BASE_MIGRATION.md`.
+- No Forgotten Frontier build, DGO, mod archive or Launcher install has yet been produced.
