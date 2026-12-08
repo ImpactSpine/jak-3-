@@ -123,7 +123,7 @@ def preflight(project: Path) -> tuple[bool, bool]:
         raise SystemExit("level-info.gc contains a partial Frontier definition/registration; inspect it manually")
     if not has_definition:
         # Ignore full-line GOAL comments so notes cannot reserve a real level index.
-        active_info_text = re.sub(r"(?m)^\s*;.*$", "", info_text)
+        active_info_text = strip_goal_comments(info_text)
         if re.search(r":index\s+#x129\b", active_info_text):
             raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
         if info_text.count(LEVEL_ANCHOR) != 1:
