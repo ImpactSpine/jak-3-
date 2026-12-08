@@ -57,3 +57,15 @@ It does not prove that the local compiler accepts the level descriptor, that `fr
 ## Level-load index allocation
 
 In the inspected upstream `goal_src/jak3/engine/level/level-info.gc`, the preserved custom `test-zone` entry uses `#x128`; the active level definitions inspected through the end of the file do not allocate `#x129`. Forgotten Frontier proposes `#x129`, but the staging helper must still check the user's exact local checkout before editing it. This is a source-snapshot finding, not a guarantee about another Launcher revision.
+
+## Exact project macro contract
+
+The inspected Jak 3 `project-lib.gp` at the same upstream revision defines the relevant macros as follows:
+
+- `build-custom-level "frontier"` resolves the descriptor to `custom_assets/jak3/levels/frontier/frontier.jsonc` and declares the generated object at `$OUT/obj/frontier.go`.
+- `custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd"` resolves the DGO descriptor under `custom_assets/jak3/levels/` and declares the archive at `$OUT/iso/FRONTIER.DGO`.
+- The DGO descriptor therefore needs to name `frontier.go`, exactly as the current `frontier.gd` does.
+
+This confirms that the current folder layout, build macro, DGO descriptor path, generated object name, and archive name are mutually consistent with the inspected upstream macro definitions. It is still a static compatibility check: the actual `build-level3` and `dgo` tools have not been run against this project.
+
+The staging helper was hardened to ignore commented-out GOAL registrations and to insert only at a unique active anchor. Its anchor replacement preserves source offsets while masking comments, which also supports the multi-line `PC_PORT` anchor in `level-info.gc`.
