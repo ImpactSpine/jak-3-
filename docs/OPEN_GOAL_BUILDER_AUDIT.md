@@ -52,3 +52,8 @@ The test-zone reference uses a DGO descriptor that names the generated level obj
 ## What this audit does not prove
 
 It does not prove that the local compiler accepts the level descriptor, that `frontier.go` or `FRONTIER.DGO` can be generated, or that Jak 3 loads the level. Those remain local-toolchain and runtime acceptance tests.
+
+
+## Level-load index allocation
+
+In the inspected upstream `goal_src/jak3/engine/level/level-info.gc`, the preserved custom `test-zone` entry uses `#x128`; the active level definitions inspected through the end of the file do not allocate `#x129`. Forgotten Frontier proposes `#x129`, but the staging helper must still check the user's exact local checkout before editing it. This is a source-snapshot finding, not a guarantee about another Launcher revision.

@@ -13,7 +13,7 @@
 - The mesh is still collision-first technical blockout geometry. It has not been loaded through the OpenGOAL level builder.
 - Empty region_trees, actors and actor_groups are intentional for this first prototype. The inspected Jak 3 builder accepts these empty structures.
 - Upstream Jak 3 test-zone source confirms the custom-level registration pattern: build-custom-level, optional GOAL source declarations, then custom-level-cgo; the level-load entry follows the same structure as the proposed Frontier registration.
-- The proposed level identifiers are frontier, FRONTIER, ffr, FRONTIER.DGO and index #x129. The index was available in the inspected source snapshot where test-zone uses #x128; always recheck against the user's local checkout.
+- The proposed level identifiers are frontier, FRONTIER, ffr, FRONTIER.DGO and index #x129. The audited upstream `level-info.gc` at commit `acf0c392` uses #x128 for test-zone and contains no active `:index #x129` entry. The staging helper checks the user's local checkout before applying the patch.
 - tools/prepare_frontier.py performs a complete preflight before writing anything, refuses partial registrations and mismatched destination assets, supports a read-only --check mode, and now rejects unverified texture/model/art-group/region/actor dependencies and malformed DGO packaging.
 - Regression tests cover clean preflight, optional asset dependency rejection, malformed DGO packaging, partial registration rejection, occupied level index rejection, mismatched asset refusal, backup creation, successful staging and idempotent re-check.
 

@@ -86,10 +86,18 @@ class PrepareFrontierTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.make_project(Path(tmp))
             info = project / prepare.LEVEL_INFO
-            info.write_text(info.read_text() + "\n;; reserved #x129\n", encoding="utf-8")
+            info.write_text(info.read_text() + "\n(define reserved-level (new 'static 'level-load-info :index #x129))\n", encoding="utf-8")
             with self.assertRaisesRegex(SystemExit, "already used"):
                 prepare.preflight(project)
             self.assertFalse((project / "custom_assets/jak3/levels/frontier").exists())
+
+    def test_index_comment_does_not_count_as_an_occupied_level(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.make_project(Path(tmp))
+            info = project / prepare.LEVEL_INFO
+            info.write_text(info.read_text() + "\\n;; #x129 is only a note\\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(prepare.preflight(project), (False, False))
 
     def test_mismatched_existing_assets_are_never_overwritten(self):
         with tempfile.TemporaryDirectory() as tmp:

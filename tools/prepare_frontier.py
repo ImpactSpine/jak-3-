@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import filecmp
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -98,7 +99,7 @@ def preflight(project: Path) -> tuple[bool, bool]:
     if has_definition != has_registration:
         raise SystemExit("level-info.gc contains a partial Frontier definition/registration; inspect it manually")
     if not has_definition:
-        if "#x129" in info_text:
+        if re.search(r":index\s+#x129\b", info_text):
             raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
         if info_text.count(LEVEL_ANCHOR) != 1:
             raise SystemExit("Could not find exactly one test-zone PC_PORT registration in level-info.gc")
