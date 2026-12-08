@@ -30,7 +30,7 @@ The level-load index was checked against the user's supplied source archive, but
 - [x] Inspect the upstream Jak 3 builder and glTF extractor: empty actor arrays and actor-group arrays are handled; empty region-tree objects skip region generation; mesh primitives are extracted into collision by default unless explicitly ignored.
 - [x] Confirm the first validator-hardening commit passes GitHub Actions (`48102197806`, conclusion: success).
 - [x] Confirm the latest binary-index and vertex-attribute checks pass GitHub Actions (`48102493363`, conclusion: success).
-- [ ] Run the new triangle-degeneracy, duplicate-face and winding/normal checks in CI.
+- [x] Run the new triangle-degeneracy, duplicate-face and winding/normal checks in GitHub Actions (`48103464019`, conclusion: success).
 - [ ] Run the actual OpenGOAL level builder against this descriptor and regenerated traversal mesh.
 - [x] Confirm no actor or region entries are currently defined in the new level; the proposed base ranges are dormant until actors/regions are added. Check for collisions before adding either.
 - [x] Confirm `0x129` is unused in the inspected `level-info.gc`; recheck if the local source revision differs.
