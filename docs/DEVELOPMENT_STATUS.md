@@ -23,18 +23,19 @@
 The level-load index was checked against the user's supplied source archive, but should be rechecked if their local checkout differs. Actor and region base IDs remain provisional and must be checked before adding actors or regions.
 
 - `docs/FIRST_BOOT_JAK3.md` documents the exact source integration, `(mi)` build, debug-mode launch and Continue-menu test sequence. It also records that the `bg-custom` helper is commented out in the current Jak 3 debug source, so the Jak 1 direct-load instruction must not be blindly applied.
-- `docs/GAMEPLAY_BLOCKOUT_PLAN.md` now defines the first traversal graph (primary, optional high route and return route), approximate area anchors, collision/performance constraints and acceptance checks. It is a design plan only; it does not claim that platforms or routes are already present in the GLB.
+- `docs/GAMEPLAY_BLOCKOUT_PLAN.md` defines the first traversal graph. `docs/TRAVERSAL_BLOCKOUT_V1.md` documents the six generated platforms, regeneration commands and runtime acceptance criteria. These remain unverified in-game.
 
 ## Remaining validation checklist
 - [x] Inspect the upstream Jak 3 builder and glTF extractor: empty actor arrays and actor-group arrays are handled; empty region-tree objects skip region generation; mesh primitives are extracted into collision by default unless explicitly ignored.
-- [ ] Run the actual OpenGOAL level builder against this descriptor and mesh.
+- [ ] Run the actual OpenGOAL level builder against this descriptor and regenerated traversal mesh.
 - [x] Confirm no actor or region entries are currently defined in the new level; the proposed base ranges are dormant until actors/regions are added. Check for collisions before adding either.
 - [x] Confirm `0x129` is unused in the inspected Jak 3 `level-info.gc`; recheck if the local source revision differs.
 - [ ] Adapt the proposed entry to the exact local `level-info.gc` structure and compile it.
 - [x] Verify the custom-level integration pattern against the user's supplied `game.gp` and the upstream Jak 3 example.
 - [ ] Apply the integration directives in the user's source checkout and run the builder/compiler.
 - [ ] Load the level in Jak 3 and verify spawn, camera, collision, visibility and transitions.
-- [ ] Replace the flat blockout with the actual Forgotten Frontier environment, landmarks, routes and gameplay spaces.
+- [x] Add a first-pass six-platform traversal layout to the reproducible GLB generator.
+- [ ] Regenerate and commit the traversal GLB, then replace the blockout with original Forgotten Frontier environment art, landmarks and gameplay spaces.
 - [ ] Only after a successful in-game test, prepare and verify the ModLauncher release and Mod Source metadata.
 
 ## Important limitation
