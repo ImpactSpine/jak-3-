@@ -57,9 +57,9 @@ class PrepareFrontierTests(unittest.TestCase):
             )
             info.write_text(
                 info.read_text(encoding="utf-8")
-                + "\\n; (define frontier ; not active"
-                + "\\n; (cons! *level-load-list* 'frontier)"
-                + "\\n; :index #x129"
+                + "\n; (define frontier ; not active"
+                + "\n; (cons! *level-load-list* 'frontier)"
+                + "\n; :index #x129"
                 + "\n",
                 encoding="utf-8",
             )
