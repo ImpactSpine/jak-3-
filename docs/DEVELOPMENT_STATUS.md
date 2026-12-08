@@ -14,8 +14,8 @@
 - Empty region_trees, actors and actor_groups are intentional for this first prototype. The inspected Jak 3 builder accepts these empty structures.
 - Upstream Jak 3 test-zone source confirms the custom-level registration pattern: build-custom-level, optional GOAL source declarations, then custom-level-cgo; the level-load entry follows the same structure as the proposed Frontier registration.
 - The proposed level identifiers are frontier, FRONTIER, ffr, FRONTIER.DGO and index #x129. The index was available in the inspected source snapshot where test-zone uses #x128; always recheck against the user's local checkout.
-- tools/prepare_frontier.py now performs a complete preflight before writing anything, refuses partial registrations and mismatched destination assets, and supports a read-only --check mode.
-- Regression tests cover clean preflight, partial registration rejection, occupied level index rejection, mismatched asset refusal, backup creation, successful staging and idempotent re-check.
+- tools/prepare_frontier.py performs a complete preflight before writing anything, refuses partial registrations and mismatched destination assets, supports a read-only --check mode, and now rejects unverified texture/model/art-group/region/actor dependencies and malformed DGO packaging.
+- Regression tests cover clean preflight, optional asset dependency rejection, malformed DGO packaging, partial registration rejection, occupied level index rejection, mismatched asset refusal, backup creation, successful staging and idempotent re-check.
 
 ## Proposed identifiers (recheck against the exact local source revision)
 - GOAL level symbol / long name: frontier
@@ -25,6 +25,10 @@
 - Actor base ID: 200 (dormant; no actors yet)
 - Region base ID: 100 (dormant; no regions yet)
 - Proposed level-load index: 0x129
+
+## Latest staging-helper hardening
+- The staging helper now explicitly enforces the geometry-only milestone: `double_sided_collide` must be false; actors, actor groups and region trees must be empty; `textures`, `custom_models` and `art_groups` must be empty; and `frontier.gd` must package exactly one `frontier.go` in `FRONTIER.DGO`.
+- Added regression coverage for forbidden texture dependencies and invalid DGO contents. These checks are local source-level tests and must pass in CI before being considered verified.
 
 ## Remaining validation checklist
 - [x] Run GitHub Actions on the latest code changes: run `48105481296` for code commit `bb9cc42` completed successfully. The subsequent `f3f0924` commit changes documentation only; no new code tests were required.

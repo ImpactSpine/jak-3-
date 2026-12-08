@@ -75,3 +75,8 @@ The repository does not include your local OpenGOAL installation, compiler, game
 - OpenGOAL custom-level guide: https://opengoal.dev/docs/developing/custom_levels/your_first_level/
 - Jak 3 custom-level source example: https://github.com/open-goal/jak-project/tree/master/custom_assets/jak3/levels/test-zone
 - Jak 3 debug source (the `bg-custom` helper is commented out): https://github.com/open-goal/jak-project/blob/master/goal_src/jak3/pc/debug/default-menu-pc.gc
+
+
+## Preflight scope and safety
+
+The staging helper intentionally accepts only the first geometry-only milestone. It rejects non-empty `actors`, `actor_groups`, `region_trees`, `textures`, `custom_models` or `art_groups`, and requires `double_sided_collide=false`. It also verifies that `frontier.gd` packages the single generated `frontier.go` object into `FRONTIER.DGO`. This prevents a seemingly harmless descriptor edit from silently introducing unverified actor or ISO/decompiler dependencies before the first successful level build.

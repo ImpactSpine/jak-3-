@@ -47,10 +47,24 @@ def validate_project_assets() -> None:
             raise SystemExit(f"Unexpected {key} in frontier.jsonc: expected {value!r}, got {data.get(key)!r}")
     if len(data["long_name"]) > 10 or len(data["iso_name"]) > 8 or len(data["nickname"]) != 3:
         raise SystemExit("Level identifiers violate OpenGOAL naming limits")
+    if data.get("double_sided_collide") is not False:
+        raise SystemExit("The first Frontier prototype requires double_sided_collide=false")
     if not isinstance(data.get("actors"), list) or not isinstance(data.get("actor_groups"), list):
         raise SystemExit("frontier.jsonc must define actors and actor_groups as arrays")
     if data["actors"] or data["actor_groups"]:
         raise SystemExit("This staging helper is only approved for the current actor-free prototype")
+    if data.get("region_trees") != {}:
+        raise SystemExit("The first Frontier prototype must not register region trees yet")
+    for key in ("textures", "custom_models", "art_groups"):
+        if data.get(key, []) != []:
+            raise SystemExit(
+                f"The first Frontier prototype must keep {key} empty to avoid unverified asset dependencies"
+            )
+    dgo_text = dgo.read_text(encoding="utf-8")
+    if '"FRONTIER.DGO"' not in dgo_text or '"frontier.go"' not in dgo_text:
+        raise SystemExit("frontier.gd must package FRONTIER.DGO with frontier.go")
+    if dgo_text.count('"frontier.go"') != 1:
+        raise SystemExit("frontier.gd must include frontier.go exactly once")
 
 
 def preflight(project: Path) -> tuple[bool, bool]:

@@ -41,6 +41,39 @@ class PrepareFrontierTests(unittest.TestCase):
             self.assertEqual((game.read_bytes(), info.read_bytes()), before)
             self.assertFalse((project / "custom_assets/jak3/levels/frontier").exists())
 
+    def test_optional_asset_dependencies_are_rejected(self):
+        import json
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "frontier-assets"
+            source.mkdir()
+            descriptor = json.loads((prepare.SOURCE_ASSETS / "frontier.jsonc").read_text(encoding="utf-8"))
+            descriptor["textures"] = ["unexpected-texture"]
+            (source / "frontier.jsonc").write_text(json.dumps(descriptor), encoding="utf-8")
+            (source / "frontier.gd").write_text(
+                '("FRONTIER.DGO" ( "frontier.go" ))', encoding="utf-8"
+            )
+            (source / "frontier.glb").write_bytes(b"placeholder")
+            with patch.object(prepare, "SOURCE_ASSETS", source):
+                with self.assertRaisesRegex(SystemExit, "must keep textures empty"):
+                    prepare.validate_project_assets()
+
+    def test_invalid_dgo_packaging_is_rejected(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "frontier-assets"
+            source.mkdir()
+            for filename in ("frontier.jsonc", "frontier.glb"):
+                (source / filename).write_bytes((prepare.SOURCE_ASSETS / filename).read_bytes())
+            (source / "frontier.gd").write_text(
+                '("FRONTIER.DGO" ( "other-level.go" ))', encoding="utf-8"
+            )
+            with patch.object(prepare, "SOURCE_ASSETS", source):
+                with self.assertRaisesRegex(SystemExit, "must package FRONTIER.DGO"):
+                    prepare.validate_project_assets()
+
     def test_partial_game_registration_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.make_project(Path(tmp))
