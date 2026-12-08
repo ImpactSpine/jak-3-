@@ -17,6 +17,20 @@ SPEC.loader.exec_module(prepare)
 
 
 class PrepareFrontierTests(unittest.TestCase):
+    def test_goal_comment_stripping_preserves_quoted_semicolons(self):
+        source = '(define note "keep;this") ; remove this comment\n'
+        self.assertEqual(
+            prepare.strip_goal_comments(source),
+            '(define note "keep;this") \n',
+        )
+
+    def test_goal_comment_stripping_handles_escaped_quotes(self):
+        source = '(define note "escaped \\" ; still string") ; remove this\n'
+        self.assertEqual(
+            prepare.strip_goal_comments(source),
+            '(define note "escaped \\" ; still string") \n',
+        )
+
     def make_project(self, root: Path) -> Path:
         project = root / "jak-project"
         (project / prepare.GAME_GP).parent.mkdir(parents=True)
