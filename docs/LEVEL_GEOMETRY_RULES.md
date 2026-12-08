@@ -36,3 +36,17 @@ The committed GLB currently contains one indexed triangle primitive with 225 ver
 - `goalc/build_level/jak3/Region.cpp`
 
 The upstream source is available in the OpenGOAL project repository: https://github.com/open-goal/jak-project
+
+
+## Upstream extractor audit (snapshot, not local build verification)
+
+Inspected upstream source revision: `open-goal/jak-project` commit `acf0c39262c03b9df5f4e2b7ff377c593cd2ae88`.
+
+- `goalc/build_level/jak3/build_level.cpp` parses the descriptor with `parse_commented_json`, reads `actors`, and only builds actor groups or regions when their corresponding JSON collections are non-empty.
+- The builder always extracts TFRAG and collision from the glTF scene. Empty `textures`, `art_groups`, and `custom_models` keep the optional ISO/decompiler and custom-model paths out of this first build.
+- `goalc/build_level/common/gltf_mesh_extract.cpp` treats collision as enabled unless node extras or material extras explicitly set `set_collision` with `ignore`. With the current GLB's one primitive and no collision extras, the terrain and all six platform boxes are all collision geometry.
+- The render extractor skips nodes/materials marked `set_invisible`, but the collision extractor does not use that flag. Decorative geometry must therefore opt out of collision explicitly; visibility flags alone do not make it non-colliding.
+- The extractor uses triangle-list primitives and evaluates collision face orientation against vertex normals. Keep winding and normals consistent and retain the structural validator.
+- Automatic wall detection classifies faces whose upward normal component is below the cosine of `automatic_wall_angle`. With the current 45-degree setting, steep platform sides and underside faces are classified as walls.
+
+This audit reduces uncertainty about the upstream implementation. It does not prove compatibility with the user's local OpenGOAL checkout, nor does it replace running the real level builder and game.

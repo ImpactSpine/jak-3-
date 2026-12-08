@@ -1,6 +1,11 @@
 # Forgotten Frontier – Development status
 
 ## Verified in this branch
+- The upstream OpenGOAL Jak 3 builder and glTF extractor were re-inspected at `open-goal/jak-project` commit `acf0c39262c03b9df5f4e2b7ff377c593cd2ae88` (2026-11-28 snapshot). The exact user's local Launcher/toolchain revision is still unknown and must be checked before build.
+- The inspected builder uses `parse_commented_json`, reads `actors` as a required field, and skips actor-group/region generation when those arrays/objects are empty.
+- The inspected collision extractor processes every mesh primitive unless node/material extras explicitly set `set_collision` and `ignore`; the current GLB has no such extras, so the complete terrain/platform primitive participates in collision.
+- `set_invisible` is checked by the TFRAG render extractor but not by the collision extractor. Future decorative meshes must explicitly opt out of collision; hiding them is not sufficient.
+- Non-empty `textures` or `art_groups` trigger ISO lookup/decompilation in the inspected builder. The current empty dependency lists avoid that path for the first geometry-only build.
 - Development is isolated on feature/forgotten-frontier; main is not modified.
 - The level folder contains the JSON descriptor, DGO descriptor and original GLB blockout.
 - The GLB is an original glTF 2.0 binary blockout: 9×9 terrain grid plus six low-profile platform boxes, 225 vertices and 200 triangles in one indexed primitive.
@@ -22,8 +27,8 @@
 - Proposed level-load index: 0x129
 
 ## Remaining validation checklist
-- [ ] Run GitHub Actions on the latest staging-helper, generator and asset-validation tests.
-- [ ] Run the actual OpenGOAL level builder against the descriptor and GLB (still requires the matching local toolchain).
+- [x] Run GitHub Actions on the latest staging-helper, generator and asset-validation tests (see the latest branch run; each push triggers the workflow).
+- [ ] Run the actual OpenGOAL level builder against the descriptor and GLB (still requires the matching local toolchain; upstream source inspection is not a build).
 - [ ] Compile the generated level object and DGO with the matching Jak 3 toolchain.
 - [ ] Load frontier-start in Jak 3 and verify spawn, camera, collision, visibility and stability.
 - [ ] Tune platform dimensions and jumps using in-game movement tests.

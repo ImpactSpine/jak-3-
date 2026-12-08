@@ -46,3 +46,8 @@ The generated file is `custom_assets/jak3/levels/frontier/frontier.glb`.
 4. The optional western rise and north ridge route can be reached with ordinary Jak 3 movement.
 5. No platform creates an unintended collision wall, snag, or fall-through.
 6. Repeated jumps and respawns remain stable.
+
+
+## Collision implementation note
+
+The upstream Jak 3 extractor snapshot inspected for this iteration confirms that every primitive participates in collision by default. The current single primitive intentionally combines terrain and the six platform slabs, so all of their top, side and underside faces are collision surfaces. Automatic wall detection classifies steep faces as walls. Do not add decorative meshes to this primitive without a deliberate collision decision. In particular, `set_invisible` only suppresses rendering in the inspected TFRAG path; it does not suppress collision. Use the extractor's explicit collision-ignore extras convention for future non-colliding geometry, and validate it against the exact local source revision before relying on it.
