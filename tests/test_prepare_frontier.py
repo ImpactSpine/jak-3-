@@ -96,7 +96,7 @@ class PrepareFrontierTests(unittest.TestCase):
             project = self.make_project(Path(tmp))
             info = project / prepare.LEVEL_INFO
             info.write_text(
-                info.read_text() + "\\n;; unrelated form ; :index #x129\\n",
+                info.read_text() + "\n;; unrelated form ; :index #x129\n",
                 encoding="utf-8",
             )
             with contextlib.redirect_stdout(io.StringIO()):
@@ -107,7 +107,7 @@ class PrepareFrontierTests(unittest.TestCase):
             project = self.make_project(Path(tmp))
             info = project / prepare.LEVEL_INFO
             info.write_text(
-                info.read_text() + '\\n(define note ":index #x129")\\n',
+                info.read_text() + '\n(define note ":index #x129")\n',
                 encoding="utf-8",
             )
             with contextlib.redirect_stdout(io.StringIO()):
