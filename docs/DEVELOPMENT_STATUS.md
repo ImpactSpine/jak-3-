@@ -52,3 +52,12 @@ The project is not yet compiled, playable, or installable. GitHub Actions valida
 - Regression tests were added for quoted semicolons, escaped quotes, comment-only registrations/anchors, and insertion at active anchors when commented examples appear earlier in the file.
 - The upstream `project-lib.gp` macro audit confirms the descriptor path `custom_assets/jak3/levels/frontier/frontier.jsonc`, generated object `$OUT/obj/frontier.go`, DGO descriptor path `custom_assets/jak3/levels/frontier/frontier.gd`, and archive `$OUT/iso/FRONTIER.DGO` agree with the current files.
 - These are code changes and static source checks only. The new tests have not been executed in this environment, no current Actions run is visible, and the OpenGOAL builder/DGO tool/runtime remain untested.
+
+
+## OpenGOAL Launcher distribution track
+
+- The target distribution is a separate Launcher-managed Jak 3 mod, not an edit to the user's vanilla installation.
+- The official Launcher requires a public Mod Source JSON catalog and real downloadable release archives. A catalog entry with no versions is only an external listing and cannot install the mod.
+- The current repository is not yet a complete mod-base distribution and has no installable release archive. No placeholder installable version has been published.
+- The detailed archive layout, release requirements and clean-install acceptance gates are documented in `docs/OPEN_GOAL_MOD_LAUNCHER_PACKAGING.md`.
+- Remaining blocker: first compile and runtime verification of `frontier.go` and `FRONTIER.DGO`, followed by integration into a pinned Jak 3-compatible mod base.
