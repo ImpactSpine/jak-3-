@@ -78,7 +78,7 @@ def patch_build_level(source: str) -> str:
         '  frontier_build_diagnostics::checkpoint(\n'
         '      "gltf: extraction end | collision_faces=" +\n'
         "      std::to_string(mesh_extract_out.collide.faces.size()) +\n"
-        '      " | tfrag_draws=" + std::to_string(mesh_extract_out.tfrag.base_draws.size()) +\n'
+        '      " | tfrag_draws=" + std::to_string(mesh_extract_out.tfrag.normal_strip_draws.size()) +\n'
         '      " | tie_draws=" + std::to_string(mesh_extract_out.tie.base_draws.size()));\n',
         "GLTF extraction",
     )
