@@ -68,3 +68,8 @@ The project is not yet compiled, playable, or installable. GitHub Actions valida
 - Its release workflow is manually dispatched and owner-restricted. We must not assume we can trigger it from this repository or copy its binaries/assets.
 - The current Forgotten Frontier repository remains a small prototype, not a full Jak 3 mod fork. The detailed integration plan is in `docs/JAK3_MOD_BASE_MIGRATION.md`.
 - No Forgotten Frontier build, DGO, mod archive or Launcher install has yet been produced.
+## Forgotten Frontier narrative slice (data prototype)
+- Added `story/forgotten_frontier/prologue.json` with six original opening beats: arrival, Daxter reaction, Keira's Eco reading, the signal response, Daxter's reaction, and the eastern-ridge story hook.
+- The beat sheet is explicitly marked `runtime_implemented: false` and each beat `design_only`; it is not yet played by the game. No dialogue/cutscene engine or save-profile implementation is claimed.
+- Added a Python validator and regression tests for schema, unique IDs/order, the registered `frontier-start` entry point, and the runtime-status guard.
+- GitHub Actions now runs the narrative validator and tests alongside the existing asset checks. CI execution remains pending until GitHub reports a run for this commit.
