@@ -73,3 +73,13 @@ The project is not yet compiled, playable, or installable. GitHub Actions valida
 - The beat sheet is explicitly marked `runtime_implemented: false` and each beat `design_only`; it is not yet played by the game. No dialogue/cutscene engine or save-profile implementation is claimed.
 - Added a Python validator and regression tests for schema, unique IDs/order, the registered `frontier-start` entry point, and the runtime-status guard.
 - GitHub Actions now runs the narrative validator and tests alongside the existing asset checks. CI execution remains pending until GitHub reports a run for this commit.
+
+## Native Launcher page correction (2026-12-08)
+
+- Audited the official Launcher's current card navigation. Normal mod cards route internally to the dedicated mod page; cards with non-null `externalLink` are explicitly rendered as external browser links.
+- Added a draft Mod Source at `mod-source/index.json` for Jak 3, with author, description and tags, and intentionally omitted `externalLink`.
+- The draft currently has an empty `versions` list. The Launcher will not expose it as an installable Jak 3 mod until at least one compatible platform release is available.
+- Added `tools/validate_launcher_catalog.py` and tests. The regular check validates the draft; `--release` refuses to pass without a real HTTPS Windows archive URL. CI now runs the validator and the complete test suite.
+- Latest CI run `48114199946` on commit `d109822eca93d76413db10c5d0c67e5f46008339` completed successfully.
+- No release archive exists yet. The next blocking work is to integrate the level into a Jak 3-compatible OpenGOAL mod base, compile and test it, build a Windows archive, publish a release, then populate the catalog version and verify the install-to-dedicated-page flow in Launcher.
+- Do not add the draft source to Launcher yet; doing so before a real release would create a non-installable or invisible listing, not the desired page.
