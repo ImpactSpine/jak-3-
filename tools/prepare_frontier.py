@@ -14,7 +14,7 @@ SOURCE_ASSETS = ROOT / "custom_assets/jak3/levels/frontier"
 GAME_GP = Path("goal_src/jak3/game.gp")
 LEVEL_INFO = Path("goal_src/jak3/engine/level/level-info.gc")
 GAME_ANCHOR = '(custom-level-cgo "TSZ.DGO" "test-zone/testzone.gd")'
-LEVEL_ANCHOR = "(#when PC_PORT\n  (cons! *level-load-list* 'test-zone)\n  )"
+LEVEL_ANCHOR = "(#when PC_PORT\\n  (cons! *level-load-list* 'test-zone)\\n  )"
 BUILD_LINE = '(build-custom-level "frontier")'
 DGO_LINE = '(custom-level-cgo "FRONTIER.DGO" "frontier/frontier.gd")'
 
@@ -36,17 +36,38 @@ def strip_goal_comments(source: str) -> str:
             if escaped:
                 escaped = False
                 continue
-            if in_string and char == "\\":
+            if in_string and char == "\\\\":
                 escaped = True
                 continue
             if char == '"':
                 in_string = not in_string
                 continue
             if char == ";" and not in_string:
-                line = line[:index] + ("\n" if line.endswith("\n") else "")
+                line = line[:index] + ("\\n" if line.endswith("\\n") else "")
                 break
         cleaned.append(line)
     return "".join(cleaned)
+
+
+def mask_goal_strings(source: str) -> str:
+    """Blank GOAL string literals while preserving offsets and line breaks."""
+    masked = list(source)
+    in_string = False
+    escaped = False
+    for index, char in enumerate(source):
+        if in_string:
+            if char not in "\\r\\n":
+                masked[index] = " "
+            if escaped:
+                escaped = False
+            elif char == "\\\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            masked[index] = " "
+            in_string = True
+    return "".join(masked)
 
 
 def replace_active_anchor(source: str, anchor: str, insertion: str) -> str:
@@ -60,7 +81,7 @@ def replace_active_anchor(source: str, anchor: str, insertion: str) -> str:
             if escaped:
                 escaped = False
                 continue
-            if in_string and char == "\\":
+            if in_string and char == "\\\\":
                 escaped = True
                 continue
             if char == '"':
@@ -68,7 +89,7 @@ def replace_active_anchor(source: str, anchor: str, insertion: str) -> str:
                 continue
             if char == ";" and not in_string:
                 for mask_index in range(offset + index, offset + len(line)):
-                    if masked[mask_index] not in "\r\n":
+                    if masked[mask_index] not in "\\r\\n":
                         masked[mask_index] = " "
                 break
         offset += len(line)
@@ -155,8 +176,9 @@ def preflight(project: Path) -> tuple[bool, bool]:
     if has_definition != has_registration:
         raise SystemExit("level-info.gc contains a partial Frontier definition/registration; inspect it manually")
     if not has_definition:
-        # Ignore GOAL comments and quoted strings so notes cannot reserve a real index.
-        if re.search(r":index\s+#x129\b", active_info_text):
+        # Ignore comments and string literals so notes cannot reserve a real index.
+        searchable_info_text = mask_goal_strings(active_info_text)
+        if re.search(r":index\\s+#x129\\b", searchable_info_text):
             raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
         if active_info_text.count(LEVEL_ANCHOR) != 1:
             raise SystemExit("Could not find exactly one test-zone PC_PORT registration in level-info.gc")
@@ -181,7 +203,7 @@ def patch_game_gp(project: Path) -> None:
         print("game.gp already contains the complete Frontier registration")
         return
     backup(path)
-    insertion = f"\n\n;; Forgotten Frontier custom level\n{BUILD_LINE}\n{DGO_LINE}"
+    insertion = f"\\n\\n;; Forgotten Frontier custom level\\n{BUILD_LINE}\\n{DGO_LINE}"
     path.write_text(replace_active_anchor(text, GAME_ANCHOR, insertion), encoding="utf-8")
     print(f"Patched: {path}")
 
@@ -194,7 +216,7 @@ def patch_level_info(project: Path) -> None:
         return
     snippet = (ROOT / "patches/level-info-frontier.gc.txt").read_text(encoding="utf-8")
     backup(path)
-    path.write_text(replace_active_anchor(text, LEVEL_ANCHOR, "\n\n" + snippet), encoding="utf-8")
+    path.write_text(replace_active_anchor(text, LEVEL_ANCHOR, "\\n\\n" + snippet), encoding="utf-8")
     print(f"Patched: {path}")
 
 
@@ -221,7 +243,7 @@ def main() -> None:
     else:
         print("level-info.gc registration already present")
 
-    print("\nForgotten Frontier source integration staged.")
+    print("\\nForgotten Frontier source integration staged.")
     print("Next: launch goalc for Jak 3 and run (mi). Then start gk in debug mode and choose Game > Continue > frontier-start.")
     print("This script does not compile or launch the game.")
 
