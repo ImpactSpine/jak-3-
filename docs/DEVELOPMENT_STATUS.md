@@ -24,12 +24,12 @@ The level-load index was checked against the user's supplied source archive, but
 
 - `docs/FIRST_BOOT_JAK3.md` documents the exact source integration, `(mi)` build, debug-mode launch and Continue-menu test sequence. The `bg-custom` helper is commented out in the inspected Jak 3 debug source, so the Jak 1 direct-load instruction must not be blindly applied.
 - `docs/GAMEPLAY_BLOCKOUT_PLAN.md` defines the first traversal graph. `docs/TRAVERSAL_BLOCKOUT_V1.md` documents the six generated platforms, regeneration commands and runtime acceptance criteria. These remain unverified in-game.
-- The GLB validator was hardened in commits `9126bc7ec7ee78bafee5eb7e8fbfe6c4f4be7c13` and `08017abc605497c5e971a6c4137c7d0f8daa523f`. It now inspects the actual binary index stream, checks index bounds against vertex counts, validates POSITION/NORMAL/COLOR_0 accessor types, and rejects non-finite vertex data or out-of-range colors. CI verification of the latest hardening is pending.
+- The GLB validator was hardened in commits `9126bc7ec7ee78bafee5eb7e8fbfe6c4f4be7c13` and `08017abc605497c5e971a6c4137c7d0f8daa523f`. The complete validator changes pass GitHub Actions run `48102493363` (conclusion: success). This remains structural validation, not an OpenGOAL build or game test.
 
 ## Remaining validation checklist
 - [x] Inspect the upstream Jak 3 builder and glTF extractor: empty actor arrays and actor-group arrays are handled; empty region-tree objects skip region generation; mesh primitives are extracted into collision by default unless explicitly ignored.
 - [x] Confirm the first validator-hardening commit passes GitHub Actions (`48102197806`, conclusion: success).
-- [ ] Confirm the latest binary-index and vertex-attribute checks pass GitHub Actions.
+- [x] Confirm the latest binary-index and vertex-attribute checks pass GitHub Actions (`48102493363`, conclusion: success).
 - [ ] Run the actual OpenGOAL level builder against this descriptor and regenerated traversal mesh.
 - [x] Confirm no actor or region entries are currently defined in the new level; the proposed base ranges are dormant until actors/regions are added. Check for collisions before adding either.
 - [x] Confirm `0x129` is unused in the inspected `level-info.gc`; recheck if the local source revision differs.
