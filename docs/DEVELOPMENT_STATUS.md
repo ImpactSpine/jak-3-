@@ -27,7 +27,7 @@
 - Proposed level-load index: 0x129
 
 ## Remaining validation checklist
-- [x] Run GitHub Actions on the latest staging-helper, generator and asset-validation tests (see the latest branch run; each push triggers the workflow).
+- [x] Run GitHub Actions on the latest code changes: run `48105481296` for code commit `bb9cc42` completed successfully. The subsequent `f3f0924` commit changes documentation only; no new code tests were required.
 - [ ] Run the actual OpenGOAL level builder against the descriptor and GLB (still requires the matching local toolchain; upstream source inspection is not a build).
 - [ ] Compile the generated level object and DGO with the matching Jak 3 toolchain.
 - [ ] Load frontier-start in Jak 3 and verify spawn, camera, collision, visibility and stability.
