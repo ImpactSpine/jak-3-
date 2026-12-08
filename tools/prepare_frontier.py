@@ -36,7 +36,7 @@ def strip_goal_comments(source: str) -> str:
             if escaped:
                 escaped = False
                 continue
-            if char == "\\":
+            if in_string and char == "\\":
                 escaped = True
                 continue
             if char == '"':
