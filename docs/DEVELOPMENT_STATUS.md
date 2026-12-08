@@ -92,3 +92,14 @@ The project is not yet compiled, playable, or installable. GitHub Actions valida
 - Added tests for the pinned revision and no-overwrite behavior, and documented the bootstrap command in `docs/FIRST_BOOT_JAK3.md`.
 - CI run `48114760255` passed, including the new bootstrap tests. The latest shallow-clone optimization and documentation changes are queued for the next CI run.
 - Still blocked on a local OpenGOAL compile and cold-boot gameplay check. The Launcher catalog remains a non-installable draft until a verified Windows package can be produced and published from an ImpactSpine-owned mod repository.
+
+
+## Temporary OpenGOAL build diagnostics (2026-12-08)
+
+- Added a reversible diagnostics installer for the pinned local mod-base revision `693a6e9a6808d9585e71016584f691b73401f0b3`.
+- Instrumentation targets only `goalc/build_level/jak3/build_level.cpp` and `goalc/build_level/collide/jak3/collide.cpp`; it logs durable checkpoints for GLTF extraction, collision fragment/hash construction, GOAL object serialization, file output, and FR3 generation.
+- The diagnostics header flushes each record to `log/frontier-diagnostics.log`. C++ exceptions are logged and rethrown; the phase log still identifies the last checkpoint if the process exits without a C++ exception.
+- The installer creates byte-for-byte backups and a SHA-256 manifest, refuses source revisions other than the pinned base, and includes a guarded `--remove` path. It intentionally does not touch the user's existing `goalc/build_level/common/build_level.cpp` FR3-directory fix.
+- Added an optional Windows Error Reporting LocalDumps configuration for up to two full `goalc.exe` dumps, with a matching disable switch.
+- Added `docs/FRONTIER_BUILD_DIAGNOSTICS.md` with installation, inspection, crash-dump and removal instructions.
+- These files are committed, but the installer has not yet been executed against the user's local mod-base and the modified C++ has not been compiled. Actual diagnostic build validation remains pending on the user's machine.
