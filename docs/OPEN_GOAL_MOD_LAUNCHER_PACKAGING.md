@@ -81,3 +81,30 @@ Keep development on `feature/forgotten-frontier`. Do not change `main`, overwrit
 - OpenGOAL Launcher Mod Source schema fixture: https://github.com/open-goal/launcher/blob/HEAD/fixtures/mock-mods.json
 - OpenGOAL community mod-base template: https://github.com/OpenGOAL-Mods/OG-Mod-Base
 - OpenGOAL mod-base example repository: https://github.com/OpenGOAL-Unofficial-Mods/ng-
+
+
+## Jak 3 mod-base compatibility audit (2026-12-08)
+
+Two public community repositories were inspected before choosing a packaging base:
+
+- `OpenGOAL-Mods/OG-Mod-Base` README describes the template's maintained content paths as `/goal_src`, `/custom_assets/jak1/`, and binaries under `/out/build/Release/`. Its current README's custom-navmesh example is Jak 1-focused. Its root does not expose a populated `data/` project tree.
+- `OpenGOAL-Unofficial-Mods/ng-` README also describes the base as Jak 1-focused. Its tracked layout contains `data/game/assets/jak1/`, `data/goal_src`, and the Windows binaries `goalc.exe`, `gk.exe`, and `extractor.exe`.
+
+Neither repository is currently verified as a Jak 3-ready mod base. It would be unsafe to transplant the existing Jak 3 custom-level project into either template and claim Launcher compatibility.
+
+### Decision
+
+Do not fork either Jak 1 template as if it were a Jak 3 base. First identify a current, redistributable Jak 3 mod-base or construct a Jak 3-specific packaging branch from a matching OpenGOAL Jak 3 source/toolchain revision, then verify the Launcher archive contract.
+
+The Launcher catalog schema supports a normal mod entry with artwork, version metadata, platform archive URLs, and `externalLink: null`. A catalog entry with `versions: []` plus a non-null `externalLink` is explicitly an external listing and opens the external website. The official FAQ states that selecting an available mod installs its latest version; after installation, selecting it opens the dedicated mod page.
+
+For that reason, the current catalog entry intentionally remains an external development listing until a real release archive is built. Removing `externalLink` while leaving no version would not produce a truthful installable release and is not being used as a cosmetic workaround.
+
+### Evidence inspected
+
+- `OpenGOAL-Mods/OG-Mod-Base` README and `AGENTS.md`.
+- `OpenGOAL-Unofficial-Mods/ng-` README and root/data directory listings.
+- `open-goal/launcher` `fixtures/mock-mods.json`.
+- Official OpenGOAL FAQ mod-source and installation flow: https://opengoal.dev/docs/faq/
+
+This audit is a repository/schema inspection only. No package archive or in-game build has been produced.
