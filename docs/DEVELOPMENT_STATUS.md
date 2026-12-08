@@ -9,7 +9,7 @@
 - Development is isolated on feature/forgotten-frontier; main is not modified.
 - The level folder contains the JSON descriptor, DGO descriptor and original GLB blockout.
 - The GLB is an original glTF 2.0 binary blockout: 9×9 terrain grid plus six low-profile platform boxes, 225 vertices and 200 triangles in one indexed primitive.
-- The asset validator checks GLB chunk alignment, declared buffer length, bufferView/accessor bounds, index stream bounds, finite vertex attributes, normalized normals, triangle area, duplicate faces and winding/normal consistency.
+- The asset validator checks GLB chunk alignment, declared buffer length, bufferView/accessor bounds, index stream bounds, finite vertex attributes, normalized normals, triangle area, duplicate faces and winding/normal consistency. It also enforces the geometry-only descriptor contract so CI and local staging reject the same premature dependencies.
 - The mesh is still collision-first technical blockout geometry. It has not been loaded through the OpenGOAL level builder.
 - Empty region_trees, actors and actor_groups are intentional for this first prototype. The inspected Jak 3 builder accepts these empty structures.
 - Upstream Jak 3 test-zone source confirms the custom-level registration pattern: build-custom-level, optional GOAL source declarations, then custom-level-cgo; the level-load entry follows the same structure as the proposed Frontier registration.
@@ -33,7 +33,7 @@
 
 ## Remaining validation checklist
 - [x] Run GitHub Actions on the previous generator/staging baseline: run `48105481296` for code commit `bb9cc42` completed successfully.
-- [ ] Run GitHub Actions for the latest staging-helper hardening commit `ce65407`; no run is currently visible for that SHA, so the new regression tests are pending CI confirmation.
+- [ ] Run GitHub Actions for the latest staging-helper/descriptor validation changes; no run is currently visible for the API-created commits, so these checks remain pending CI confirmation.
 - [ ] Run the actual OpenGOAL level builder against the descriptor and GLB (still requires the matching local toolchain; upstream source inspection is not a build).
 - [ ] Compile the generated level object and DGO with the matching Jak 3 toolchain.
 - [ ] Load frontier-start in Jak 3 and verify spawn, camera, collision, visibility and stability.

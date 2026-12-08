@@ -44,6 +44,21 @@ def main() -> None:
         fail("actors must be a JSON array")
     if not isinstance(level["gltf_file"], str):
         fail("gltf_file must be a repository-relative path")
+    expected = {"long_name": "frontier", "iso_name": "FRONTIER", "nickname": "ffr"}
+    for key, value in expected.items():
+        if level[key] != value:
+            fail(f"{key} must remain {value!r} for the current prototype")
+    if level["double_sided_collide"] is not False:
+        fail("the geometry-only prototype requires double_sided_collide=false")
+    if level["actors"] or level.get("actor_groups", []) or level["region_trees"]:
+        fail("actors, actor_groups and region_trees must remain empty until runtime integration is verified")
+    for key in ("textures", "custom_models", "art_groups"):
+        if level.get(key, []) != []:
+            fail(f"{key} must remain empty until the corresponding asset pipeline is verified")
+    if level.get("automatic_wall_detection") is not True:
+        fail("automatic_wall_detection must remain enabled for the current collision blockout")
+    if not isinstance(level.get("automatic_wall_angle"), (int, float)) or not 0.0 < level["automatic_wall_angle"] < 90.0:
+        fail("automatic_wall_angle must be between 0 and 90 degrees")
 
     glb_path = (ROOT / level["gltf_file"]).resolve()
     if ROOT.resolve() not in glb_path.parents:
