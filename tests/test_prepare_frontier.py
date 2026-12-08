@@ -50,9 +50,9 @@ class PrepareFrontierTests(unittest.TestCase):
             info = project / prepare.LEVEL_INFO
             game.write_text(
                 game.read_text(encoding="utf-8")
-                + "\\n; " + prepare.GAME_ANCHOR
-                + "\\n; " + prepare.BUILD_LINE
-                + "\\n",
+                + "\n; " + prepare.GAME_ANCHOR
+                + "\n; " + prepare.BUILD_LINE
+                + "\n",
                 encoding="utf-8",
             )
             info.write_text(
@@ -60,7 +60,7 @@ class PrepareFrontierTests(unittest.TestCase):
                 + "\\n; (define frontier ; not active"
                 + "\\n; (cons! *level-load-list* 'frontier)"
                 + "\\n; :index #x129"
-                + "\\n",
+                + "\n",
                 encoding="utf-8",
             )
             with contextlib.redirect_stdout(io.StringIO()):
