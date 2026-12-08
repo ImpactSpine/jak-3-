@@ -27,6 +27,6 @@ python tools/bootstrap_frontier_mod_base.py ../forgotten-frontier-mod-base --che
 
 ## After bootstrap
 
-Follow `docs/FIRST_BOOT_JAK3.md` from the staged checkout to run the OpenGOAL build and first in-game test. The next steps require the local OpenGOAL toolchain and the user's own Jak 3 game data; GitHub CI cannot replace them.
+Use `docs/FIRST_BOOT_JAK3.md` in this source repository for the build and first in-game test. Since bootstrap already stages the assets and source registrations, skip the manual copy/registration steps there and continue at **Build**. The next steps require the local OpenGOAL toolchain and the user's own Jak 3 game data; GitHub CI cannot replace them.
 
 This script does not build a Launcher ZIP, publish a release, or make the mod installable yet. The Launcher catalog remains a draft until a real package is built and clean-installed.
