@@ -54,3 +54,34 @@ Do not copy the prototype's generated or patched `game.gp`/`level-info.gc` over 
 - Do not copy third-party mod features into this project.
 - Do not dispatch an owner-only release workflow from another person's repository.
 - This migration plan is not evidence that Forgotten Frontier has compiled or run in-game.
+## Reference study: Jak 4 Story Mode / The Eco Legacy (2026-12-08)
+
+Repository inspected: https://github.com/FUNKI-DELIRE-LEON-GAGIN/Jak-4-Story-Mode
+
+### What is verified from the public repository
+
+- Repository description identifies it as a story mod for Jak 3 (OpenGOAL).
+- Latest inspected release is `v3`, published 2026-11-24, with a Windows archive named `windows-v3.zip` (about 1.61 GB).
+- The v3 release notes describe a separate-save new adventure, `Jak 4: The Eco Legacy`, launched from the title menu, with a Precursor sanctuary story setting and mission fixes.
+- Earlier release notes describe broad modifications including Jak 4 HUD/START menu changes, new ending/cutscene flow, custom mission changes, a spawn menu and level-loading options.
+- The public source repository's recursive default-branch tree currently contains only `README.md` and a large promotional image. The README itself is only a one-line project description.
+- The latest v3 release contains a single Windows ZIP asset. It does not expose a source tree, catalog JSON, build workflow or source-level documentation in this public repository snapshot.
+
+### Implications for Forgotten Frontier
+
+This is a strong proof that a substantial Jak 3 story mod can be distributed as a large OpenGOAL mod archive, and that title-menu entry points and separate save data are part of the design space for Jak 4-style experiences.
+
+However, the public repository alone does not reveal the implementation of the story mod. The release ZIP is roughly 1.61 GB and its contents have not been inspected here; do not infer its internal directory structure or copy proprietary/third-party assets. The release archive should not be downloaded or treated as an open source base without first checking redistribution rights and package contents.
+
+Use this project as a player-experience and feature-scope reference, and use the Jak 3 Multiplayer project's documented release workflow as the technical build/package reference. Forgotten Frontier remains original code and assets, with its own separate level and saves.
+
+### Design cues worth carrying forward
+
+- Make the first Forgotten Frontier experience accessible as a distinct adventure entry point once the level is technically stable.
+- Preserve original Jak 3 progression and saves; use a separate save profile for the custom story when the mod architecture supports it.
+- Build the story in playable slices: level loading, spawn/camera/collision, then mission flow, objectives, NPCs and cutscenes.
+- Do not imitate The Eco Legacy's story, characters, assets, UI art or proprietary implementation; only use it as evidence of what a Jak 3 story mod can achieve.
+
+### Evidence limits
+
+The public source tree is not sufficient to reverse-engineer the implementation. For a true source-level comparison, the creator would need to publish or provide the source/project tree or explicit permission and a distributable development package. A compiled release ZIP is not equivalent to source code.
