@@ -27,11 +27,13 @@
 - Proposed level-load index: 0x129
 
 ## Latest staging-helper hardening
+- Commit `ce65407` adds explicit guards for the geometry-only milestone and regression tests for unexpected texture dependencies and malformed DGO packaging. The branch update succeeded; GitHub currently reports no Actions run for this exact commit, so these new tests are not yet marked as passed.
 - The staging helper now explicitly enforces the geometry-only milestone: `double_sided_collide` must be false; actors, actor groups and region trees must be empty; `textures`, `custom_models` and `art_groups` must be empty; and `frontier.gd` must package exactly one `frontier.go` in `FRONTIER.DGO`.
 - Added regression coverage for forbidden texture dependencies and invalid DGO contents. These checks are local source-level tests and must pass in CI before being considered verified.
 
 ## Remaining validation checklist
-- [x] Run GitHub Actions on the latest code changes: run `48105481296` for code commit `bb9cc42` completed successfully. The subsequent `f3f0924` commit changes documentation only; no new code tests were required.
+- [x] Run GitHub Actions on the previous generator/staging baseline: run `48105481296` for code commit `bb9cc42` completed successfully.
+- [ ] Run GitHub Actions for the latest staging-helper hardening commit `ce65407`; no run is currently visible for that SHA, so the new regression tests are pending CI confirmation.
 - [ ] Run the actual OpenGOAL level builder against the descriptor and GLB (still requires the matching local toolchain; upstream source inspection is not a build).
 - [ ] Compile the generated level object and DGO with the matching Jak 3 toolchain.
 - [ ] Load frontier-start in Jak 3 and verify spawn, camera, collision, visibility and stability.
