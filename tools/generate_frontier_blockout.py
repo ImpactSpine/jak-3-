@@ -30,17 +30,20 @@ PLATFORM_SPECS = (
 
 
 def platform_top_height(x: float, z: float, width: float, depth: float,
-                        rise: float, samples: int = 5) -> float:
-    """Return a slab top above the highest sampled terrain point in its footprint."""
+                        rise: float, samples: int = 17,
+                        clearance: float = 0.05) -> float:
+    """Return a slab top with a clearance margin above sampled terrain."""
     if samples < 2:
         raise ValueError("platform terrain sampling requires at least two samples per axis")
+    if clearance < 0.0:
+        raise ValueError("platform terrain clearance cannot be negative")
     terrain_max = max(
         terrain_height(x - width / 2.0 + width * ix / (samples - 1),
                        z - depth / 2.0 + depth * iz / (samples - 1))
         for ix in range(samples)
         for iz in range(samples)
     )
-    return terrain_max + rise
+    return terrain_max + rise + clearance
 
 
 def add_box(vertices, indices, colors, cx, cz, width, depth, top, height, color):
@@ -91,9 +94,9 @@ def build_glb() -> bytes:
             b, c, d = a + 1, a + grid, a + grid + 1
             indices.extend((a, c, b, b, c, d))
 
-    # Broad, low-profile stepping platforms. The underside is placed at or
-    # above the highest sampled terrain point under each slab, preventing the
-    # collision box from cutting through the terrain on steep local slopes.
+    # Broad, low-profile stepping platforms. Their undersides keep a 0.05-unit
+    # margin above a 17x17 terrain sample of each footprint. Dense regression
+    # sampling checks that the coarse footprint sampling does not miss peaks.
     stone = (0.57, 0.49, 0.36)
     for _name, x, z, width, depth, rise, thickness in PLATFORM_SPECS:
         top = platform_top_height(x, z, width, depth, rise)
