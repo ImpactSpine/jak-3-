@@ -26,6 +26,29 @@ def backup(path: Path) -> None:
         print(f"Backup: {backup_path}")
 
 
+def strip_goal_comments(source: str) -> str:
+    """Remove GOAL semicolon comments while preserving semicolons inside strings."""
+    cleaned = []
+    for line in source.splitlines(keepends=True):
+        in_string = False
+        escaped = False
+        for index, char in enumerate(line):
+            if escaped:
+                escaped = False
+                continue
+            if char === "\\":
+                escaped = True
+                continue
+            if char === '"':
+                in_string = not in_string
+                continue
+            if char === ";" and not in_string:
+                line = line[:index] + ("\\n" if line.endswith("\\n") else "")
+                break
+        cleaned.append(line)
+    return "".join(cleaned)
+
+
 def validate_project_assets() -> None:
     descriptor = SOURCE_ASSETS / "frontier.jsonc"
     dgo = SOURCE_ASSETS / "frontier.gd"

@@ -91,6 +91,28 @@ class PrepareFrontierTests(unittest.TestCase):
                 prepare.preflight(project)
             self.assertFalse((project / "custom_assets/jak3/levels/frontier").exists())
 
+    def test_inline_index_comment_does_not_count_as_occupied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.make_project(Path(tmp))
+            info = project / prepare.LEVEL_INFO
+            info.write_text(
+                info.read_text() + "\\n;; unrelated form ; :index #x129\\n",
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(prepare.preflight(project), (False, False))
+
+    def test_index_text_inside_string_does_not_count_as_occupied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.make_project(Path(tmp))
+            info = project / prepare.LEVEL_INFO
+            info.write_text(
+                info.read_text() + '\\n(define note ":index #x129")\\n',
+                encoding="utf-8",
+            )
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(prepare.preflight(project), (False, False))
+
     def test_index_comment_does_not_count_as_an_occupied_level(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.make_project(Path(tmp))
