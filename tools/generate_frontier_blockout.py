@@ -18,6 +18,30 @@ def terrain_height(x: float, z: float) -> float:
     pass_cut = 3.6 * math.exp(-((z - 8.0) / 13.0) ** 2) * math.exp(-((x - 29.0) / 13.0) ** 2)
     return shelf + ridge + western_mound + basin + undulation - pass_cut
 
+# name, x, z, width, depth, rise above highest terrain, slab thickness
+PLATFORM_SPECS = (
+    ("west-rise-step-a", -48.0, 18.0, 12.0, 10.0, 1.0, 1.0),
+    ("west-rise-step-b", -35.0, 0.0, 11.0, 9.0, 1.0, 1.0),
+    ("north-ridge-ledge", -20.0, -42.0, 14.0, 10.0, 1.0, 1.0),
+    ("saddle-step", 22.0, 8.0, 10.0, 8.0, 1.0, 1.0),
+    ("shelf-landing", 60.0, -2.0, 12.0, 10.0, 1.0, 1.0),
+    ("eastern-overlook", 65.0, -16.0, 12.0, 10.0, 1.2, 1.2),
+)
+
+
+def platform_top_height(x: float, z: float, width: float, depth: float,
+                        rise: float, samples: int = 5) -> float:
+    """Return a slab top above the highest sampled terrain point in its footprint."""
+    if samples < 2:
+        raise ValueError("platform terrain sampling requires at least two samples per axis")
+    terrain_max = max(
+        terrain_height(x - width / 2.0 + width * ix / (samples - 1),
+                       z - depth / 2.0 + depth * iz / (samples - 1))
+        for ix in range(samples)
+        for iz in range(samples)
+    )
+    return terrain_max + rise
+
 
 def add_box(vertices, indices, colors, cx, cz, width, depth, top, height, color):
     """Add a low-poly six-sided collision platform with flat-shaded face vertices."""
@@ -71,24 +95,8 @@ def build_glb() -> bytes:
     # above the highest sampled terrain point under each slab, preventing the
     # collision box from cutting through the terrain on steep local slopes.
     stone = (0.57, 0.49, 0.36)
-    platform_specs = [
-        # name, x, z, width, depth, rise above highest terrain, slab thickness
-        ("west-rise-step-a", -48.0, 18.0, 12.0, 10.0, 1.0, 1.0),
-        ("west-rise-step-b", -35.0, 0.0, 11.0, 9.0, 1.0, 1.0),
-        ("north-ridge-ledge", -20.0, -42.0, 14.0, 10.0, 1.0, 1.0),
-        ("saddle-step", 22.0, 8.0, 10.0, 8.0, 1.0, 1.0),
-        ("shelf-landing", 60.0, -2.0, 12.0, 10.0, 1.0, 1.0),
-        ("eastern-overlook", 65.0, -16.0, 12.0, 10.0, 1.2, 1.2),
-    ]
-    for _name, x, z, width, depth, rise, thickness in platform_specs:
-        sample_count = 5
-        terrain_max = max(
-            terrain_height(x - width / 2.0 + width * ix / (sample_count - 1),
-                           z - depth / 2.0 + depth * iz / (sample_count - 1))
-            for ix in range(sample_count)
-            for iz in range(sample_count)
-        )
-        top = terrain_max + rise
+    for _name, x, z, width, depth, rise, thickness in PLATFORM_SPECS:
+        top = platform_top_height(x, z, width, depth, rise)
         add_box(vertices, indices, colors, x, z, width, depth, top, thickness, stone)
 
     normals = [[0.0, 0.0, 0.0] for _ in vertices]

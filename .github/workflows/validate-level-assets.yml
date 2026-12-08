@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check project helper syntax
-        run: python -m py_compile tools/prepare_frontier.py tools/generate_frontier_blockout.py tests/test_prepare_frontier.py
+        run: python -m py_compile tools/prepare_frontier.py tools/generate_frontier_blockout.py tests/test_prepare_frontier.py tests/test_frontier_generator.py
       - name: Test safe source staging
         run: python -m unittest discover -s tests -v
       - name: Regenerate traversal blockout

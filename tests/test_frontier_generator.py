@@ -20,15 +20,7 @@ class FrontierGeneratorTests(unittest.TestCase):
         self.assertEqual(generator.build_glb(), generator.build_glb())
 
     def test_platform_undersides_clear_sampled_terrain(self):
-        specs = [
-            ("west-rise-step-a", -48.0, 18.0, 12.0, 10.0, 1.0, 1.0),
-            ("west-rise-step-b", -35.0, 0.0, 11.0, 9.0, 1.0, 1.0),
-            ("north-ridge-ledge", -20.0, -42.0, 14.0, 10.0, 1.0, 1.0),
-            ("saddle-step", 22.0, 8.0, 10.0, 8.0, 1.0, 1.0),
-            ("shelf-landing", 60.0, -2.0, 12.0, 10.0, 1.0, 1.0),
-            ("eastern-overlook", 65.0, -16.0, 12.0, 10.0, 1.2, 1.2),
-        ]
-        for name, x, z, width, depth, rise, thickness in specs:
+        for name, x, z, width, depth, rise, thickness in generator.PLATFORM_SPECS:
             with self.subTest(platform=name):
                 sample_count = 5
                 heights = [
@@ -39,7 +31,7 @@ class FrontierGeneratorTests(unittest.TestCase):
                     for ix in range(sample_count)
                     for iz in range(sample_count)
                 ]
-                top = max(heights) + rise
+                top = generator.platform_top_height(x, z, width, depth, rise)
                 underside = top - thickness
                 self.assertGreaterEqual(
                     underside + 1e-6, max(heights),
