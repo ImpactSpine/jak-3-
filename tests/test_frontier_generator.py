@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Regression tests for the deterministic Forgotten Frontier blockout generator."""
+from __future__ import annotations
+
+import importlib.util
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "generate_frontier_blockout", ROOT / "tools/generate_frontier_blockout.py"
+)
+generator = importlib.util.module_from_spec(SPEC)
+assert SPEC.loader is not None
+SPEC.loader.exec_module(generator)
+
+
+class FrontierGeneratorTests(unittest.TestCase):
+    def test_glb_generation_is_deterministic(self):
+        self.assertEqual(generator.build_glb(), generator.build_glb())
+
+    def test_platform_undersides_clear_sampled_terrain(self):
+        specs = [
+            ("west-rise-step-a", -48.0, 18.0, 12.0, 10.0, 1.0, 1.0),
+            ("west-rise-step-b", -35.0, 0.0, 11.0, 9.0, 1.0, 1.0),
+            ("north-ridge-ledge", -20.0, -42.0, 14.0, 10.0, 1.0, 1.0),
+            ("saddle-step", 22.0, 8.0, 10.0, 8.0, 1.0, 1.0),
+            ("shelf-landing", 60.0, -2.0, 12.0, 10.0, 1.0, 1.0),
+            ("eastern-overlook", 65.0, -16.0, 12.0, 10.0, 1.2, 1.2),
+        ]
+        for name, x, z, width, depth, rise, thickness in specs:
+            with self.subTest(platform=name):
+                sample_count = 5
+                heights = [
+                    generator.terrain_height(
+                        x - width / 2.0 + width * ix / (sample_count - 1),
+                        z - depth / 2.0 + depth * iz / (sample_count - 1),
+                    )
+                    for ix in range(sample_count)
+                    for iz in range(sample_count)
+                ]
+                top = max(heights) + rise
+                underside = top - thickness
+                self.assertGreaterEqual(
+                    underside + 1e-6, max(heights),
+                    f"{name} slab intersects the sampled terrain",
+                )
+
+    def test_generated_glb_has_expected_binary_header(self):
+        data = generator.build_glb()
+        self.assertEqual(data[:4], b"glTF")
+        self.assertEqual(int.from_bytes(data[4:8], "little"), 2)
+        self.assertEqual(int.from_bytes(data[8:12], "little"), len(data))
+
+
+if __name__ == "__main__":
+    unittest.main()

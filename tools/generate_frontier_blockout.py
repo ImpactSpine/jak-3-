@@ -67,20 +67,28 @@ def build_glb() -> bytes:
             b, c, d = a + 1, a + grid, a + grid + 1
             indices.extend((a, c, b, b, c, d))
 
-    # Broad, low-profile stepping platforms. Coordinates follow the approved
-    # primary route and optional western/northern high route in the blockout plan.
+    # Broad, low-profile stepping platforms. The underside is placed at or
+    # above the highest sampled terrain point under each slab, preventing the
+    # collision box from cutting through the terrain on steep local slopes.
     stone = (0.57, 0.49, 0.36)
     platform_specs = [
-        # name, x, z, width, depth, height above terrain, slab thickness
+        # name, x, z, width, depth, rise above highest terrain, slab thickness
         ("west-rise-step-a", -48.0, 18.0, 12.0, 10.0, 1.0, 1.0),
-        ("west-rise-step-b", -35.0, 0.0, 11.0, 9.0, 1.1, 1.0),
+        ("west-rise-step-b", -35.0, 0.0, 11.0, 9.0, 1.0, 1.0),
         ("north-ridge-ledge", -20.0, -42.0, 14.0, 10.0, 1.0, 1.0),
-        ("saddle-step", 30.0, 8.0, 12.0, 9.0, 1.0, 1.0),
-        ("shelf-landing", 49.0, -2.0, 14.0, 12.0, 1.0, 1.0),
-        ("eastern-overlook", 65.0, -16.0, 16.0, 12.0, 1.2, 1.2),
+        ("saddle-step", 22.0, 8.0, 10.0, 8.0, 1.0, 1.0),
+        ("shelf-landing", 60.0, -2.0, 12.0, 10.0, 1.0, 1.0),
+        ("eastern-overlook", 65.0, -16.0, 12.0, 10.0, 1.2, 1.2),
     ]
     for _name, x, z, width, depth, rise, thickness in platform_specs:
-        top = terrain_height(x, z) + rise
+        sample_count = 5
+        terrain_max = max(
+            terrain_height(x - width / 2.0 + width * ix / (sample_count - 1),
+                           z - depth / 2.0 + depth * iz / (sample_count - 1))
+            for ix in range(sample_count)
+            for iz in range(sample_count)
+        )
+        top = terrain_max + rise
         add_box(vertices, indices, colors, x, z, width, depth, top, thickness, stone)
 
     normals = [[0.0, 0.0, 0.0] for _ in vertices]

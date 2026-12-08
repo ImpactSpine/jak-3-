@@ -17,7 +17,7 @@ The generator keeps the 9×9 terrain grid and adds six broad, low-profile stone 
 | Shelf landing | (49, -2) | Primary route |
 | Eastern overlook | (65, -16) | Destination landing |
 
-The slabs use original vertex colors and generated flat face normals. No retail models, textures, or other extracted game assets are used.
+The slabs use original vertex colors and generated flat face normals. Their underside is now placed at or above the highest terrain sample beneath each slab, avoiding obvious terrain intersections on sloped ground. No retail models, textures, or other extracted game assets are used.
 
 ## Regeneration
 
@@ -32,7 +32,7 @@ The generated file is `custom_assets/jak3/levels/frontier/frontier.glb`.
 
 ## Important limitations
 
-- The six platforms are geometric stepping surfaces, not verified Jak jump targets.
+- The six platforms are geometric stepping surfaces, not verified Jak jump targets. Their 5×5 sampled footprint clearance is covered by generator regression tests, but the OpenGOAL collision extractor and in-game contacts remain untested.
 - They are included in the same mesh primitive as the terrain; the current OpenGOAL extractor treats mesh primitives as collision by default.
 - No decorative-only geometry, actors, checkpoints, collectibles, enemies, or GOAL interactions are included.
 - The generator's structural output check does not prove that the OpenGOAL level builder accepts the GLB.

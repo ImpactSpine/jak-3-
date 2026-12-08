@@ -18,7 +18,7 @@ This document turns the terrain blockout into a traversal prototype plan. It is 
 | Western rise | (-45, 2, 15) | First optional elevation gain | Low stepped ledges; no long sheer face |
 | North ridge | (-20, 3, -45) | Landmark and sightline | Walkable crest with a readable silhouette |
 | Central basin | (0, -1, 0) | Main route junction | Wide floor and clear route readability |
-| Eastern saddle | (25, 2, 8) | Narrow route through the shelf | Traversable pass; avoid a collision bottleneck |
+| Eastern saddle | (22, -1, 8) | Narrow route through the shelf | Traversable pass; avoid a collision bottleneck |
 | Eastern shelf | (60, 7, 0) | Destination overlook | Staged ascent and a safe landing area |
 
 Coordinates are approximate design anchors inferred from the current procedural terrain shape. They must be adjusted after viewing the level in the OpenGOAL runtime.
