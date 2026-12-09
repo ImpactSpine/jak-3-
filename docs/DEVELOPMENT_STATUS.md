@@ -1,5 +1,27 @@
 # Forgotten Frontier – Development status
 
+## Latest local OpenGOAL build validation (2026-12-09)
+
+This section supersedes earlier statements below that described the local OpenGOAL builder/compiler/DGO work as pending. The results were reported by the project owner from their Windows machine on 2026-12-08; this repository does not contain the local Jak 3 installation, compiler executable, generated outputs, or diagnostic log.
+
+- The owner built a fresh MSVC Release `goalc` executable from the pinned mod-base checkout after installing/configuring Visual Studio 2022 Build Tools and NASM. CMake configuration with `Release-windows-msvc` completed successfully; the `goalc` target subsequently compiled after correcting two diagnostics-instrumentation compile errors.
+- The owner ran `(mi)` with the newly built compiler against the staged Jak 3 mod base. The compiler reported: `Successfully built all 1167 targets in 77.935s`.
+- The build log shows the Frontier GLB extraction completed with 128 collision faces, one fragment, 81 vertices and 128 polygons. Collision hash construction, GOAL serialization, GOAL object writing, and FR3 serialization all reached their diagnostic completion checkpoints.
+- The owner verified these generated outputs on disk: `out/jak3/obj/frontier.go` (8,224 bytes), `out/jak3/fr3/frontier.fr3` (4,190 bytes), and `out/jak3/iso/FRONTIER.DGO` (8,352 bytes). The DGO is emitted directly in the ISO output directory; a standalone `frontier.gd` output file is not expected.
+- The temporary diagnostics installer was run successfully against the pinned mod-base checkout. The owner also retained a local FR3 output-directory creation fix in `goalc/build_level/common/build_level.cpp`; that local mod-base change is not part of this repository and must not be overwritten or assumed to be upstream.
+- The owner inspected the staged `game.gp` and `level-info.gc` registrations. The latter uses `#x128` for test-zone and `#x129` for Frontier; the only active `:index #x129` occurrence found in that file was Frontier's own entry. Other raw `#x129` tokens elsewhere in GOAL source refer to unrelated data and are not level-index declarations.
+- GitHub Actions run [48140326587](https://github.com/ImpactSpine/jak-3-/actions/runs/48140326587) for branch head `a6c33c7fe22d68f32870fc5dae7758553cd4ac7d` completed with conclusion `success`. This validates the repository workflow (Python syntax, unit tests, generated GLB validation, story data and Launcher catalog); it is not the local OpenGOAL build evidence described above.
+
+### Current acceptance state
+
+- [x] OpenGOAL level-builder/build-group execution via local `(mi)`.
+- [x] Generated `frontier.go`, `frontier.fr3`, and `FRONTIER.DGO` verified on the owner's machine.
+- [ ] Cold boot / in-game load of `frontier-start`.
+- [ ] Verify spawn height, camera, rendered terrain, platform collision, traversal, falling and respawn stability in Jak 3.
+- [ ] Only after runtime verification: add checkpoint/collectible and begin visual dressing.
+
+**Playable status:** the level now builds and packages locally, but it is not yet verified playable. The next blocker is an in-game load and traversal test on the owner's OpenGOAL Launcher/Jak 3 installation. No runtime launch or gameplay verification was performed in this repository automation environment.
+
 ## Verified in this branch
 - The upstream OpenGOAL Jak 3 builder and glTF extractor were re-inspected at `open-goal/jak-project` commit `acf0c39262c03b9df5f4e2b7ff377c593cd2ae88` (2026-11-28 snapshot). The exact user's local Launcher/toolchain revision is still unknown and must be checked before build.
 - The inspected builder uses `parse_commented_json`, reads `actors` as a required field, and skips actor-group/region generation when those arrays/objects are empty.
