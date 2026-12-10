@@ -2,7 +2,7 @@
 
 Experimental OpenGOAL-based Jak 3 custom-level project.
 
-> **Status: early prototype / not build-verified.** The repository contains an original terrain blockout and guarded source-integration tooling. The level has not yet been compiled or loaded in Jak 3. It is not currently an installable OpenGOAL Launcher mod.
+> **Status: locally build-verified prototype; not yet runtime-verified or installable.** The project owner successfully built the Jak 3 mod-base checkout with OpenGOAL and generated `frontier.go`, `frontier.fr3`, and `FRONTIER.DGO` on their Windows machine. The level has not yet been cold-booted or loaded in Jak 3, so spawn, camera, collision, traversal, and respawn remain unverified. No Launcher-ready archive exists.
 
 ## Goals
 - Develop a new custom Jak 3 level named **Forgotten Frontier**.
@@ -19,7 +19,7 @@ Experimental OpenGOAL-based Jak 3 custom-level project.
 
 ## Current development workflow
 
-The first runtime prototype still needs the OpenGOAL Jak 3 build pipeline. The existing helper stages assets and source registrations into a matching `jak-project` checkout; it does not compile or launch the game.
+The first geometry-only prototype has passed a reported local OpenGOAL `(mi)` build in the owner's pinned Jak 3 mod-base checkout. The staging helper itself remains non-building: it validates and stages assets/source registrations only. Reproduce the build using the local procedure in [First boot and local build](docs/FIRST_BOOT_JAK3.md); runtime loading still requires the owner's Jak 3 installation.
 
 See:
 - [First boot and local build](docs/FIRST_BOOT_JAK3.md)
@@ -57,9 +57,9 @@ Do not commit retail game archives, extracted proprietary assets, audio banks or
 
 ## Milestones
 1. Inspect the official Jak 3 `test-zone` example. **Complete.**
-2. Establish an independent level descriptor and original GLB blockout. **Complete; builder validation pending.**
-3. Validate and compile the level with the matching OpenGOAL toolchain.
-4. Load in Jak 3 and verify spawn, collision, camera and level transition.
+2. Establish an independent level descriptor and original GLB blockout. **Complete.**
+3. Validate and compile the level with the matching OpenGOAL toolchain. **Locally completed; generated GOAL object, FR3 and DGO verified by the owner.**
+4. Load in Jak 3 and verify spawn, collision, camera and level transition. **Pending runtime verification.**
 5. Adapt the tested project to the OpenGOAL mod-base distribution layout.
 6. Build platform release archives, publish the Mod Source catalog and test installation from the Launcher without altering vanilla Jak 3.
 
