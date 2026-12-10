@@ -1,3 +1,9 @@
+## Repository state reconciliation (2026-12-10)
+
+The local OpenGOAL build reported above remains the latest build evidence. GitHub Actions run [48265535592](https://github.com/ImpactSpine/jak-3-/actions/runs/48265535592) on commit `2c07f63ec29914ebff816d71c289a4ef351895c4` completed successfully; this is repository CI only, not a second OpenGOAL build or an in-game test.
+
+The older sections later in this file are a chronological engineering log. Where they say that OpenGOAL compilation, DGO generation, or local diagnostics are pending, those statements are historical and superseded by **Latest local OpenGOAL build validation** above. The current acceptance checklist at the top is authoritative: generated level artifacts are verified locally, but cold boot, level loading, collision traversal, and respawn remain unverified. No playable status is claimed.
+
 # Forgotten Frontier – Development status
 
 ## Latest local OpenGOAL build validation (2026-12-09)
