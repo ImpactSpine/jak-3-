@@ -65,8 +65,8 @@ def add_box(vertices, indices, colors, cx, cz, width, depth, top, height, color)
 
 
 def build_glb() -> bytes:
-    grid = 9
-    coords = [-80.0 + i * 20.0 for i in range(grid)]
+    grid = 13
+    coords = [-80.0 + i * (160.0 / (grid - 1)) for i in range(grid)]
     vertices = []
     colors = []
     for z in coords:
@@ -91,13 +91,36 @@ def build_glb() -> bytes:
             b, c, d = a + 1, a + grid, a + grid + 1
             indices.extend((a, c, b, b, c, d))
 
-    # Broad, low-profile stepping platforms. The underside is placed at or
-    # above the highest sampled terrain point under each slab, preventing the
-    # collision box from cutting through the terrain on steep local slopes.
+    # Broad, low-profile stepping platforms with clear undersides.
     stone = (0.57, 0.49, 0.36)
     for _name, x, z, width, depth, rise, thickness in PLATFORM_SPECS:
-        top = platform_top_height(x, z, width, depth, rise)
+        top = platform_top_height(x, z, width, depth, rise, samples=9)
         add_box(vertices, indices, colors, x, z, width, depth, top, thickness, stone)
+
+    # First architectural landmark: four substantial rectangular pillars.
+    # No cylinders, bevels, intersecting lintels or decorative inner faces.
+    pillars = (
+        ("ruin-pillar-nw", -48.0, -28.0, 5.0, 5.0, 8.0),
+        ("ruin-pillar-ne", -27.0, -28.0, 5.0, 5.0, 8.0),
+        ("ruin-pillar-sw", -48.0, -7.0, 5.0, 5.0, 8.0),
+        ("ruin-pillar-se", -27.0, -7.0, 5.0, 5.0, 8.0),
+    )
+    pillar_color = (0.48, 0.43, 0.34)
+    for _name, x, z, width, depth, height in pillars:
+        base = platform_top_height(x, z, width, depth, 0.35, samples=9)
+        add_box(vertices, indices, colors, x, z, width, depth,
+                base + height, height, pillar_color)
+
+    # Two low ruin walls create a readable silhouette without intersecting pillars.
+    walls = (
+        ("ruin-west-wall", -63.0, -17.5, 2.5, 16.0, 4.0),
+        ("ruin-south-wall", -37.5, 3.0, 16.0, 2.5, 4.0),
+    )
+    wall_color = (0.52, 0.46, 0.36)
+    for _name, x, z, width, depth, height in walls:
+        base = platform_top_height(x, z, width, depth, 0.35, samples=9)
+        add_box(vertices, indices, colors, x, z, width, depth,
+                base + height, height, wall_color)
 
     normals = [[0.0, 0.0, 0.0] for _ in vertices]
     for offset in range(0, len(indices), 3):
@@ -170,8 +193,9 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     data = build_glb()
     args.output.write_bytes(data)
-    print(f"Wrote {args.output} ({len(data)} bytes; 225 vertices; 200 triangles)")
-    print("Includes six traversal platforms on the primary and optional routes.")
+    print(f"Wrote {args.output} ({len(data)} bytes)")
+    print("Includes 13x13 continuous terrain, six traversal platforms, four rectangular pillars and two ruin walls.")
+    print("Architectural collision uses closed rectangular prisms; no curved or intentionally intersecting meshes.")
     print("Run validate_level_assets.py next; OpenGOAL compilation and in-game collision still require a local test.")
 
 
