@@ -193,7 +193,7 @@ def main() -> None:
     data = build_glb()
     args.output.write_bytes(data)
     print(f"Wrote {args.output} ({len(data)} bytes)")
-    print("Includes 13x13 continuous terrain, six traversal platforms, four rectangular pillars and two ruin walls.")
+    print("Includes 13x13 continuous terrain, six traversal platforms, four rectangular pillars and one ruin wall.")
     print("Architectural collision uses closed rectangular prisms; no curved or intentionally intersecting meshes.")
     print("Run validate_level_assets.py next; OpenGOAL compilation and in-game collision still require a local test.")
 
