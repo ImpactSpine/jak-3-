@@ -41,7 +41,7 @@ class FrontierGeneratorTests(unittest.TestCase):
     def test_v2_has_dense_terrain_and_rectangular_ruin_geometry(self):
         data = generator.build_glb()
         json_length = int.from_bytes(data[12:16], "little")
-        gltf = __import__("json").loads(data[20:20 + json_length].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+        gltf = __import__("json").loads(data[20:20 + json_length].decode("utf-8").rstrip())
         position = gltf["accessors"][0]
         indices = gltf["accessors"][3]
         # 13x13 terrain + six slabs + four pillars + one wall.
