@@ -114,7 +114,6 @@ def build_glb() -> bytes:
     # Two low ruin walls create a readable silhouette without intersecting pillars.
     walls = (
         ("ruin-west-wall", -63.0, -17.5, 2.5, 16.0, 4.0),
-        ("ruin-south-wall", -37.5, 3.0, 16.0, 2.5, 4.0),
     )
     wall_color = (0.52, 0.46, 0.36)
     for _name, x, z, width, depth, height in walls:
