@@ -38,6 +38,16 @@ class FrontierGeneratorTests(unittest.TestCase):
                     f"{name} slab intersects the sampled terrain",
                 )
 
+    def test_v2_has_dense_terrain_and_rectangular_ruin_geometry(self):
+        data = generator.build_glb()
+        json_length = int.from_bytes(data[12:16], "little")
+        gltf = __import__("json").loads(data[20:20 + json_length].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+        position = gltf["accessors"][0]
+        indices = gltf["accessors"][3]
+        # 13x13 terrain + six slabs + four pillars + one wall.
+        self.assertEqual(position["count"], 433)
+        self.assertEqual(indices["count"], 1260)
+
     def test_generated_glb_has_expected_binary_header(self):
         data = generator.build_glb()
         self.assertEqual(data[:4], b"glTF")
