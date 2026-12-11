@@ -151,6 +151,33 @@ class PrepareFrontierTests(unittest.TestCase):
                 prepare.preflight(project)
             self.assertFalse((project / "custom_assets/jak3/levels/frontier").exists())
 
+    def test_decimal_equivalent_level_index_is_rejected_before_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.make_project(Path(tmp))
+            info = project / prepare.LEVEL_INFO
+            info.write_text(
+                info.read_text(encoding="utf-8")
+                + "\n(define reserved-level (new 'static 'level-load-info :index 297))\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(SystemExit, "already used"):
+                prepare.preflight(project)
+            self.assertFalse((project / "custom_assets/jak3/levels/frontier").exists())
+
+    def test_existing_frontier_registration_rejects_duplicate_decimal_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self.make_project(Path(tmp))
+            info = project / prepare.LEVEL_INFO
+            snippet = (ROOT / "patches/level-info-frontier.gc.txt").read_text(encoding="utf-8")
+            info.write_text(
+                info.read_text(encoding="utf-8")
+                + "\n" + snippet
+                + "\n(define reserved-level (new 'static 'level-load-info :index 297))\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(SystemExit, "duplicated"):
+                prepare.preflight(project)
+
     def test_inline_index_comment_does_not_count_as_occupied(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = self.make_project(Path(tmp))
