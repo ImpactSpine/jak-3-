@@ -143,6 +143,34 @@ def validate_project_assets() -> None:
         raise SystemExit("frontier.gd must include frontier.go exactly once")
 
 
+def level_index_values(source: str) -> list[int]:
+    """Return active level-load index values, normalizing decimal and GOAL hex literals."""
+    searchable = mask_goal_strings(strip_goal_comments(source))
+    values = []
+    for match in re.finditer(r":index\s+(#x[0-9a-fA-F]+|[0-9]+)\b", searchable):
+        token = match.group(1)
+        values.append(int(token[2:], 16) if token.startswith("#x") else int(token, 10))
+    return values
+
+
+def frontier_definition_index(source: str) -> int:
+    """Require one active Frontier definition with exactly one explicit index."""
+    active = strip_goal_comments(source)
+    definitions = list(re.finditer(r"\(define\s+frontier\b", active))
+    if len(definitions) != 1:
+        raise SystemExit(f"Expected exactly one active Frontier definition; found {len(definitions)}")
+    start = definitions[0].start()
+    remainder = active[definitions[0].end():]
+    next_form = re.search(r"\n\(define\s+|\n\(#when\s+PC_PORT", remainder)
+    end = definitions[0].end() + next_form.start() if next_form else len(active)
+    block = mask_goal_strings(active[start:end])
+    indices = re.findall(r":index\s+(#x[0-9a-fA-F]+|[0-9]+)\b", block)
+    if len(indices) != 1:
+        raise SystemExit(f"Frontier definition must contain exactly one :index; found {len(indices)}")
+    token = indices[0]
+    return int(token[2:], 16) if token.startswith("#x") else int(token, 10)
+
+
 def preflight(project: Path) -> tuple[bool, bool]:
     """Check every source and destination before making any filesystem changes."""
     game_path = project / GAME_GP
@@ -175,10 +203,15 @@ def preflight(project: Path) -> tuple[bool, bool]:
     has_registration = "(cons! *level-load-list* 'frontier)" in active_info_text
     if has_definition != has_registration:
         raise SystemExit("level-info.gc contains a partial Frontier definition/registration; inspect it manually")
-    if not has_definition:
-        # Ignore comments and string literals so notes cannot reserve a real index.
-        searchable_info_text = mask_goal_strings(active_info_text)
-        if re.search(r":index\s+#x129\b", searchable_info_text):
+    indices = level_index_values(info_text)
+    if has_definition:
+        frontier_index = frontier_definition_index(info_text)
+        if frontier_index != 0x129:
+            raise SystemExit(f"Frontier must retain level index #x129; found {frontier_index:#x}")
+        if indices.count(0x129) != 1:
+            raise SystemExit("Frontier level index #x129 is duplicated by another level definition")
+    else:
+        if 0x129 in indices:
             raise SystemExit("Level index #x129 is already used in this checkout; choose a different free index before applying")
         if active_info_text.count(LEVEL_ANCHOR) != 1:
             raise SystemExit("Could not find exactly one test-zone PC_PORT registration in level-info.gc")
