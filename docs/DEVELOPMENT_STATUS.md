@@ -2,7 +2,7 @@
 
 The staging helper now normalizes active `:index` literals before checking the reserved Frontier slot. Both GOAL hexadecimal notation (`#x129`) and decimal notation (`297`) represent the same value and are treated as collisions. When Frontier is already staged, preflight also requires exactly one active Frontier definition, exactly one index inside that definition, the expected value `#x129`, and no second level definition using that value. Comments and string literals remain excluded. This closes a gap where a decimal-form duplicate or a malformed pre-existing Frontier registration could pass the former hex-only, not-yet-staged check.
 
-Regression coverage was added for decimal-equivalent collisions and duplicate indices when Frontier is already registered. These are source/tooling checks only; they do not rebuild OpenGOAL or verify the level in Jak 3.
+Regression coverage was added for decimal-equivalent collisions and duplicate indices when Frontier is already registered. These are source/tooling checks only; they do not rebuild OpenGOAL or verify the level in Jak 3. GitHub Actions run [48741880618](https://github.com/ImpactSpine/jak-3-/actions/runs/48741880618) completed successfully on 2026-12-11: helper syntax, safe-staging regression tests, deterministic GLB regeneration, GLB/descriptor validation, story-data validation, and Launcher catalog/release-gate validation all passed. This CI run does not compile OpenGOAL or launch Jak 3.
 
 ## Repository state reconciliation (2026-12-10)
 
