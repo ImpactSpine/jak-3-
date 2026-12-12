@@ -101,9 +101,13 @@ The existing terrain GLB is only a technical ground blockout. Platforms, props, 
 6. **M5 — Story slice:** implement the opening signal sequence using feasible in-engine dialogue and scripted events.
 7. **M6 — Expansion:** add further regions and story content only after the first slice is playable and repeatable.
 
-## Current technical truth
+## Current technical truth (reconciled 2026-12-12)
 
-The repository contains an early custom-level prototype and a structurally validated GLB asset. The actual OpenGOAL level builder, compilation, DGO generation, and in-game loading have not yet been verified. CI asset validation is not equivalent to a successful game build.
+The repository contains an early custom-level prototype and an original, structurally validated GLB blockout. The project owner reported a successful local OpenGOAL Jak 3 mod-base build on 2026-12-08: the compiler reported all 1,167 targets built, and the owner verified the generated `frontier.go`, `frontier.fr3`, and `FRONTIER.DGO` files on their Windows machine. This is owner-reported local build evidence; the compiler, generated outputs, and diagnostic log are not stored in this repository.
+
+GitHub Actions run [48741880618](https://github.com/ImpactSpine/jak-3-/actions/runs/48741880618) completed successfully on 2026-12-11. It validates repository-side Python/tooling, deterministic GLB generation, GLB/descriptor structure, story data, and Launcher catalog gates. It does **not** run the OpenGOAL level builder, compile the game, generate a DGO, or launch Jak 3.
+
+The level has **not** been cold-booted or loaded in Jak 3. Spawn height, camera, rendered terrain, collision contacts, traversal, falling, and respawn remain unverified. Therefore the project is locally build-verified but **not yet verified playable or installable**. The next acceptance milestone is an in-game load of `frontier-start` on the owner's matching OpenGOAL Launcher/Jak 3 installation, followed by the primary traversal and respawn checks.
 
 ## Fan-project and asset policy
 
