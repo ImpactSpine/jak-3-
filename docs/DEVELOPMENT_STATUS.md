@@ -1,3 +1,7 @@
+## Documentation truth alignment (2026-12-12)
+
+Updated `docs/JAK4_LEGACY_OF_THE_DARK_MAKERS.md` so its current technical-truth section agrees with the owner-reported local OpenGOAL build evidence and this file's acceptance checklist. The design document now distinguishes the 2026-12-08 local build and generated artifacts from the 2026-12-11 GitHub Actions validation, and explicitly keeps in-game loading/traversal/respawn unverified. No game source, geometry, or generated proprietary game data changed in this documentation-only correction.
+
 ## Level-index preflight hardening (2026-12-11)
 
 The staging helper now normalizes active `:index` literals before checking the reserved Frontier slot. Both GOAL hexadecimal notation (`#x129`) and decimal notation (`297`) represent the same value and are treated as collisions. When Frontier is already staged, preflight also requires exactly one active Frontier definition, exactly one index inside that definition, the expected value `#x129`, and no second level definition using that value. Comments and string literals remain excluded. This closes a gap where a decimal-form duplicate or a malformed pre-existing Frontier registration could pass the former hex-only, not-yet-staged check.
